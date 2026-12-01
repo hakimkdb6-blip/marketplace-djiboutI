@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --surface-alt: #f3f4f1;
+  --surface-warm: #f7f4ee;
+  --border: #e7e7e2;
+  --border-strong: #d6d6cf;
+  --text: #1a1a1a;
+  --text-muted: #666666;
+  --text-soft: #8a8a84;
+  --primary: #1f4d3e;
+  --primary-hover: #183d31;
+  --primary-soft: #e8efec;
+  --primary-text: #1f4d3e;
+  --primary-text-hover: #183d31;
+  --accent: #c8a96a;
+  --accent-soft: #f5efe2;
+  --accent-text: #8a6a32;
+  --success: #2e7d5b;
+  --success-soft: #ecfdf3;
+  --success-border: #bbf7d0;
+  --warning: #b7791f;
+  --danger: #c2413b;
+  --info: #3b6ea8;
+  --ring: rgba(31, 77, 62, 0.18);
+  --shadow-card: 0 1px 2px rgba(26, 26, 26, 0.04), 0 8px 24px rgba(26, 26, 26, 0.02);
+  --shadow-hover: 0 12px 32px rgba(26, 26, 26, 0.08);
+  --radius: 16px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1311;
+  --surface: #151d1a;
+  --surface-alt: #1c2622;
+  --surface-warm: #121a17;
+  --border: #29352f;
+  --border-strong: #3b4a43;
+  --text: #f3f6f3;
+  --text-muted: #b7c2bb;
+  --text-soft: #8e9d95;
+  --primary: #2f7a5e;
+  --primary-hover: #25644d;
+  --primary-soft: #1c3229;
+  --primary-text: #8bd3ae;
+  --primary-text-hover: #b0e8cd;
+  --accent: #d3b273;
+  --accent-soft: #2d2618;
+  --accent-text: #e3c88f;
+  --success: #6fd1a2;
+  --success-soft: #163027;
+  --success-border: rgba(111, 209, 162, 0.22);
+  --warning: #d9aa4f;
+  --danger: #ef8b85;
+  --info: #7db1e8;
+  --ring: rgba(139, 211, 174, 0.24);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.18);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.36);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-warm: var(--surface-warm);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-soft: var(--text-soft);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-primary-text-hover: var(--primary-text-hover);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-jakarta);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+a, button, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .text-primary {
+  color: var(--primary-text);
+}
+
+[data-theme="dark"] .hover\:text-primary:hover,
+[data-theme="dark"] .hover\:text-primary-hover:hover {
+  color: var(--primary-text-hover);
+}
+
+@layer base {
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .section-space {
+    @apply py-14 sm:py-16 lg:py-20;
+  }
+  .card-base {
+    @apply rounded-2xl border border-border bg-surface;
+    box-shadow: var(--shadow-card);
+  }
+  .card-hover {
+    @apply transition duration-200 ease-out;
+  }
+  .card-hover:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes hero-image-marquee {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.hero-image-marquee-track {
+  animation: hero-image-marquee 28s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-image-marquee-track {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
