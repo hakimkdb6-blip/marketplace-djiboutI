@@ -21,10 +21,10 @@ export const fr = {
     notifications: "Notifications",
   },
   hero: {
-    eyebrow: "Marketplace mode Ã  Djibouti",
+    eyebrow: "Marketplace mode à Djibouti",
     title: "Achetez, vendez et échangez avec style.",
     subtitle:
-      "Découvrez une sélection soignée de vêtements et accessoires Ã  Djibouti. Une expérience simple, élégante et fiable pour donner une seconde vie Ã  vos pièces.",
+      "Découvrez une sélection soignée de vêtements et accessoires à Djibouti. Une expérience simple, élégante et fiable pour donner une seconde vie à vos pièces.",
     ctaPrimary: "Explorer la marketplace",
     ctaSecondary: "Publier un article",
     trust1: "Paiements locaux en DJF",
@@ -61,7 +61,7 @@ export const fr = {
   detail: {
     breadcrumbHome: "Accueil",
     breadcrumbMarketplace: "Marketplace",
-    backToMarketplace: "Retour Ã  la marketplace",
+    backToMarketplace: "Retour à la marketplace",
     galleryLabel: "Photos du produit",
     galleryImage: "Image {index} sur {total}",
     brand: "Marque",
@@ -108,7 +108,7 @@ export const fr = {
       "Cette annonce n'existe pas ou n'est plus disponible dans le prototype.",
   },
   footer: {
-    tagline: "La marketplace moderne pour acheter, vendre et échanger Ã  Djibouti.",
+    tagline: "La marketplace moderne pour acheter, vendre et échanger à Djibouti.",
     explore: "Explorer",
     company: "Entreprise",
     support: "Support",
@@ -123,7 +123,7 @@ export const fr = {
   },
   marketplace: {
     title: "Marketplace",
-    subtitle: "Découvrez les pièces disponibles Ã  Djibouti, Ã  vendre ou Ã  échanger.",
+    subtitle: "Découvrez les pièces disponibles à Djibouti, à vendre ou à échanger.",
     searchLabel: "Rechercher dans la marketplace",
     searchPlaceholder: "Rechercher un article, une marque, une taille...",
     clearSearch: "Effacer la recherche",
@@ -157,7 +157,7 @@ export const fr = {
   },
   sell: {
     breadcrumb: "Vendre",
-    backToMarketplace: "Retour Ã  la marketplace",
+    backToMarketplace: "Retour à la marketplace",
     title: "Publier un article",
     subtitle:
       "Préparez votre annonce en quelques étapes : photos, détails, type d'offre et prix.",
@@ -167,7 +167,7 @@ export const fr = {
     optional: "facultatif",
     photos: {
       title: "Photos",
-      subtitle: "Ajoutez jusqu'Ã  5 photos. La première sera l'image principale.",
+      subtitle: "Ajoutez jusqu'à 5 photos. La première sera l'image principale.",
       add: "Ajouter des photos",
       counter: "{count} / {max}",
       help: "Formats image uniquement. Vous pouvez choisir la photo principale et retirer une photo.",
@@ -198,7 +198,7 @@ export const fr = {
       size: "Taille",
       sizePlaceholder: "Choisir une taille",
       sizeHelp:
-        "La taille est facultative ; choisissez Â« Taille unique Â» ou Â« Non applicable Â» si besoin.",
+        "La taille est facultative ; choisissez « Taille unique » ou « Non applicable » si besoin.",
       sizeOneSize: "Taille unique",
       sizeNotApplicable: "Non applicable",
       location: "Lieu",
@@ -240,7 +240,7 @@ export const fr = {
       pending: "À renseigner",
       listingType: "Type d'offre",
       emptyImage: "L'image principale apparaîtra ici",
-      categoryFallback: "Catégorie Ã  choisir",
+      categoryFallback: "Catégorie à choisir",
     },
     errors: {
       imagesRequired: "Ajoutez au moins une photo.",
@@ -262,8 +262,8 @@ export const fr = {
     },
     success: {
       title: "Annonce prête !",
-      body: "Votre annonce a été publiée dans cette démonstration. Aucune donnée n'a été enregistrée ni envoyée Ã  un serveur.",
-      viewMarketplace: "Retour Ã  la marketplace",
+      body: "Votre annonce a été publiée dans cette démonstration. Aucune donnée n'a été enregistrée ni envoyée à un serveur.",
+      viewMarketplace: "Retour à la marketplace",
       close: "Fermer",
     },
   },
@@ -277,7 +277,7 @@ export const fr = {
       "Prototype : aucune proposition réelle, aucun paiement et aucune transaction ne sont effectués.",
     landing: {
       title: "Choisissez un produit pour commencer",
-      body: "Pour proposer un échange, ouvrez un produit disponible Ã  l'échange dans la marketplace, puis cliquez sur Â« Proposer un échange Â».",
+      body: "Pour proposer un échange, ouvrez un produit disponible à l'échange dans la marketplace, puis cliquez sur « Proposer un échange ».",
       cta: "Explorer la marketplace",
     },
     requested: {
@@ -341,7 +341,7 @@ export const fr = {
       label: "Votre message",
       placeholder:
         "Bonjour, je suis intéressé(e) par un échange avec votre article. Faites-moi savoir si cela vous convient.",
-      hint: "Ce message est modifiable et restera local Ã  ce prototype.",
+      hint: "Ce message est modifiable et restera local à ce prototype.",
     },
     review: {
       title: "Récapitulatif",
@@ -361,7 +361,7 @@ export const fr = {
     },
     confirm: {
       title: "Confirmer la proposition",
-      body: "Vous êtes sur le point d'envoyer une proposition d'échange simulée. Aucune requête réelle ne sera envoyée Ã  un autre utilisateur.",
+      body: "Vous êtes sur le point d'envoyer une proposition d'échange simulée. Aucune requête réelle ne sera envoyée à un autre utilisateur.",
       cancel: "Annuler",
       confirm: "Confirmer l'envoi",
     },
@@ -369,7 +369,7 @@ export const fr = {
       title: "Proposition simulée envoyée !",
       body: "Votre proposition d'échange a été simulée avec succès. Aucune donnée n'a été enregistrée, aucun paiement n'a été effectué et aucune demande réelle n'a été envoyée.",
       backToProduct: "Retour au produit",
-      backToMarketplace: "Retour Ã  la marketplace",
+      backToMarketplace: "Retour à la marketplace",
       close: "Fermer",
     },
     validation: {
@@ -631,12 +631,12 @@ export const fr = {
       termsHint: "Vous devez accepter les conditions pour continuer.",
       submit: "Créer un compte",
       submitting: "Création...",
-      haveAccount: "Vous avez déjÃ  un compte ?",
+      haveAccount: "Vous avez déjà un compte ?",
       signIn: "Se connecter",
       successTitle: "Compte simulé créé !",
       successBody:
-        "Votre compte a été simulé localement dans ce prototype. Aucun compte réel n'a été créé, aucun mot de passe n'a été stocké et aucune donnée n'a été envoyée Ã  un serveur.",
-      goToLogin: "Aller Ã  la connexion",
+        "Votre compte a été simulé localement dans ce prototype. Aucun compte réel n'a été créé, aucun mot de passe n'a été stocké et aucune donnée n'a été envoyée à un serveur.",
+      goToLogin: "Aller à la connexion",
       strengthLabel: "Force du mot de passe",
       strength: {
         weak: "Faible",
@@ -658,7 +658,7 @@ export const fr = {
         emailInvalid: "Veuillez saisir une adresse email valide.",
         phoneRequired: "Le numéro de téléphone est obligatoire.",
         phoneInvalid:
-          "Veuillez saisir un numéro de téléphone valide (7 Ã  15 chiffres, indicatif possible).",
+          "Veuillez saisir un numéro de téléphone valide (7 à 15 chiffres, indicatif possible).",
         passwordRequired: "Le mot de passe est obligatoire.",
         passwordMinLength: "Le mot de passe doit contenir au moins 8 caractères.",
         confirmRequired: "Veuillez confirmer votre mot de passe.",
@@ -674,10 +674,10 @@ export const fr = {
       emailLabel: "Adresse email",
       submit: "Envoyer le lien de récupération",
       submitting: "Envoi...",
-      backToLogin: "Retour Ã  la connexion",
+      backToLogin: "Retour à la connexion",
       successTitle: "Demande simulée envoyée",
       successBody:
-        "Si un compte correspondait Ã  cette adresse, un email de récupération serait envoyé. Dans ce prototype, aucun email réel n'a été envoyé et aucune requête n'a été effectuée.",
+        "Si un compte correspondait à cette adresse, un email de récupération serait envoyé. Dans ce prototype, aucun email réel n'a été envoyé et aucune requête n'a été effectuée.",
       sendAnother: "Envoyer une autre demande",
       errors: {
         emailRequired: "L'adresse email est obligatoire.",
