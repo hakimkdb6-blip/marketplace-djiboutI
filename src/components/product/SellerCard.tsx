@@ -4,6 +4,7 @@ import Image from "next/image";
 import { BadgeCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n";
+import { useReviews } from "@/components/dashboard/reviews/ReviewsContext";
 import type { User } from "@/types";
 
 export function SellerCard({
@@ -16,6 +17,10 @@ export function SellerCard({
   onViewProfile: () => void;
 }) {
   const { t } = useI18n();
+  const { getAverageRatingForUser } = useReviews();
+  const { average, count } = getAverageRatingForUser(seller.id);
+  const ratingValue = count > 0 ? average : seller.rating;
+  const ratingLabel = t.detail.sellerRating.replace("{rating}", ratingValue.toFixed(1));
 
   return (
     <div className="card-base p-5">
@@ -47,7 +52,8 @@ export function SellerCard({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm">
         <span className="inline-flex items-center gap-1.5 font-medium text-text">
           <Star size={15} className="fill-accent text-accent" aria-hidden="true" />
-          {t.detail.sellerRating.replace("{rating}", seller.rating.toFixed(1))}
+          {ratingLabel}
+          {count > 0 && <span className="text-text-muted font-normal">({count})</span>}
         </span>
         <span className="text-text-muted">
           {t.detail.sellerListings.replace("{count}", String(listingCount))}

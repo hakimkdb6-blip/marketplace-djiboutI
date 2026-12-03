@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, Search, ShoppingBag, X, Globe, ChevronDown, Moon, Sun } from "lucide-react";
+import { Menu, Search, ShoppingBag, X, Globe, ChevronDown, Moon, Sun, Bell } from "lucide-react";
 import { useI18n, primaryLocales, localeNames } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import { useNotifications } from "@/components/dashboard/notifications/NotificationsContext";
 import type { Locale } from "@/types";
 
 export function Header() {
   const { t, locale, setLocale } = useI18n();
   const { theme, toggleTheme } = useTheme();
+  const { unreadCount } = useNotifications();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
 
@@ -76,6 +78,24 @@ export function Header() {
           </div>
 
           <div className="ms-auto flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/dashboard/notifications"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-text-muted transition hover:text-text"
+              aria-label={
+                unreadCount > 0
+                  ? `${t.nav.notifications} (${unreadCount})`
+                  : t.nav.notifications
+              }
+              title={t.nav.notifications}
+            >
+              <Bell size={17} />
+              {unreadCount > 0 && (
+                <span className="absolute -end-0.5 -top-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-none text-white ring-2 ring-bg">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+            </Link>
+
             <button
               type="button"
               onClick={toggleTheme}

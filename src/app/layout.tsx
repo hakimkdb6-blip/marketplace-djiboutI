@@ -5,6 +5,8 @@ import { LocaleProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { NotificationsProvider } from "@/components/dashboard/notifications/NotificationsContext";
+import { ReviewsProvider } from "@/components/dashboard/reviews/ReviewsContext";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -58,11 +60,15 @@ export default function RootLayout({
       <body className="min-h-full bg-bg text-text antialiased">
         <ThemeProvider>
           <LocaleProvider>
-            <div className="flex min-h-screen flex-col">
-              <Header />
-              <div className="flex-1">{children}</div>
-              <Footer />
-            </div>
+            <NotificationsProvider>
+              <ReviewsProvider>
+                <div className="flex min-h-screen flex-col">
+                  <Header />
+                  <div className="flex-1">{children}</div>
+                  <Footer />
+                </div>
+              </ReviewsProvider>
+            </NotificationsProvider>
           </LocaleProvider>
         </ThemeProvider>
       </body>

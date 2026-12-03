@@ -6,7 +6,8 @@ export type ExchangeProposalStatus =
   | "pending"
   | "accepted"
   | "rejected"
-  | "cancelled";
+  | "cancelled"
+  | "completed";
 
 export interface Category {
   id: string;
@@ -23,6 +24,115 @@ export interface User {
   location: string;
   rating: number;
   verified: boolean;
+}
+
+export type ProductListingStatus = "active" | "inactive" | "pending" | "sold";
+export type DashboardExchangeStatus = ExchangeProposalStatus;
+
+export interface DashboardExchange {
+  id: string;
+  otherUser: User;
+  requestedProduct: Product;
+  offeredProduct: Product;
+  requestedValueDJF: number;
+  offeredValueDJF: number;
+  date: string;
+  status: DashboardExchangeStatus;
+}
+
+export type DashboardActivityType =
+  | "listing_created"
+  | "exchange_received"
+  | "favorite_added"
+  | "exchange_accepted";
+
+export interface DashboardActivity {
+  id: string;
+  type: DashboardActivityType;
+  date: string;
+  productId?: string;
+  exchangeId?: string;
+  actorName?: string;
+}
+
+export interface DashboardUserProfile {
+  fullName: string;
+  email: string;
+  phone: string;
+  location: string;
+  avatar: string;
+  bio: string;
+}
+
+export interface Message {
+  id: string;
+  senderId: string;
+  content: string;
+  createdAt: string;
+  readAt?: string;
+}
+
+export interface Conversation {
+  id: string;
+  participantIds: string[];
+  productId?: string;
+  exchangeId?: string;
+  lastMessage: string;
+  lastMessageAt: string;
+  unreadCount: number;
+  online?: boolean;
+  messages: Message[];
+}
+
+export type OrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "PROCESSING"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED"
+  | "REFUNDED";
+
+export type OrderPaymentStatus =
+  | "UNPAID"
+  | "PENDING"
+  | "PAID"
+  | "FAILED"
+  | "REFUNDED";
+
+export type OrderDeliveryMethod = "handoff" | "courier";
+
+export interface OrderItem {
+  productId: string;
+  title: Record<Locale, string>;
+  image: string;
+  categoryId: string;
+  condition: ProductCondition;
+  quantity: number;
+  unitPriceDJF: number;
+  subtotalDJF: number;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  buyerId: string;
+  sellerId: string;
+  items: OrderItem[];
+  status: OrderStatus;
+  paymentStatus: OrderPaymentStatus;
+  paymentMethod: string;
+  subtotalDJF: number;
+  deliveryFeeDJF: number;
+  totalDJF: number;
+  deliveryMethod: OrderDeliveryMethod;
+  deliveryAddress?: string;
+  handoffLocation?: string;
+  courierName?: string;
+  trackingReference?: string;
+  estimatedDeliveryDate?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Product {
@@ -42,4 +152,45 @@ export interface Product {
   featured?: boolean;
   brand?: string;
   color?: Record<Locale, string>;
+  status?: ProductListingStatus;
+}
+
+export type NotificationType =
+  | "NEW_MESSAGE"
+  | "NEW_EXCHANGE_PROPOSAL"
+  | "EXCHANGE_ACCEPTED"
+  | "EXCHANGE_REJECTED"
+  | "EXCHANGE_CANCELLED"
+  | "ORDER_CONFIRMED"
+  | "ORDER_SHIPPED"
+  | "ORDER_DELIVERED"
+  | "PRODUCT_FAVORITED";
+
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  createdAt: string;
+  isRead: boolean;
+  targetUrl?: string;
+  relatedProductId?: string;
+  relatedOrderId?: string;
+  relatedConversationId?: string;
+  relatedExchangeId?: string;
+}
+
+export type ReviewStatus = "PUBLISHED" | "PENDING";
+
+export interface Review {
+  id: string;
+  orderId: string;
+  reviewerId: string;
+  reviewedUserId: string;
+  productId: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  sellerResponse?: string;
+  status: ReviewStatus;
 }

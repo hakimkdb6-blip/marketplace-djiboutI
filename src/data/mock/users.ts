@@ -37,3 +37,7 @@ export const users: User[] = [
 
 // Mock authenticated user for frontend-only flows.
 export const currentUser: User = users[0];
+
+export function getUserById(id: string): User | undefined {
+  return users.find((u) => u.id === id);
+}

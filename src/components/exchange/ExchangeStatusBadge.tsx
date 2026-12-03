@@ -10,6 +10,7 @@ const toneByStatus: Record<
   accepted: "success",
   rejected: "default",
   cancelled: "muted",
+  completed: "success",
 };
 
 export function ExchangeStatusBadge({
