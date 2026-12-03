@@ -17,6 +17,8 @@ export interface Category {
   count: number;
 }
 
+export type UserAccountStatus = "ACTIVE" | "SUSPENDED";
+
 export interface User {
   id: string;
   name: string;
@@ -24,6 +26,10 @@ export interface User {
   location: string;
   rating: number;
   verified: boolean;
+  email?: string;
+  phone?: string;
+  registeredAt?: string;
+  status?: UserAccountStatus;
 }
 
 export type ProductListingStatus = "active" | "inactive" | "pending" | "sold";
@@ -180,7 +186,7 @@ export interface Notification {
   relatedExchangeId?: string;
 }
 
-export type ReviewStatus = "PUBLISHED" | "PENDING";
+export type ReviewStatus = "PUBLISHED" | "PENDING" | "HIDDEN";
 
 export interface Review {
   id: string;
@@ -193,4 +199,60 @@ export interface Review {
   createdAt: string;
   sellerResponse?: string;
   status: ReviewStatus;
+}
+
+export type AdminProductStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "SUSPENDED"
+  | "SOLD"
+  | "EXCHANGED";
+
+export type AdminExchangeStatus =
+  | "PENDING"
+  | "ACCEPTED"
+  | "REJECTED"
+  | "CANCELLED"
+  | "COMPLETED";
+
+export interface AdminExchangeProposal {
+  id: string;
+  proposerId: string;
+  receiverId: string;
+  proposerProductId: string;
+  receiverProductId: string;
+  proposerDeclaredValueDJF: number;
+  receiverDeclaredValueDJF: number;
+  proposerCommissionDJF: number;
+  receiverCommissionDJF: number;
+  totalCommissionDJF: number;
+  status: AdminExchangeStatus;
+  createdAt: string;
+  note?: string;
+}
+
+export type ReportType =
+  | "FRAUD"
+  | "FAKE_PRODUCT"
+  | "INAPPROPRIATE_CONTENT"
+  | "USER_BEHAVIOR"
+  | "ORDER_PROBLEM"
+  | "EXCHANGE_PROBLEM"
+  | "OTHER";
+
+export type ReportStatus = "OPEN" | "UNDER_REVIEW" | "RESOLVED" | "REJECTED";
+
+export interface AdminReport {
+  id: string;
+  reporterId: string;
+  reportedUserId?: string;
+  productId?: string;
+  orderId?: string;
+  exchangeId?: string;
+  reason: ReportType;
+  description: string;
+  createdAt: string;
+  status: ReportStatus;
+  internalNote?: string;
 }
