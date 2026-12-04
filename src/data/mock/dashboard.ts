@@ -72,6 +72,7 @@ export const dashboardActivities: DashboardActivity[] = [
   { id: "a5", type: "listing_created", date: "2026-05-16T16:20:00Z", productId: "p5" },
 ];
 
+
 export const dashboardProfile: DashboardUserProfile = {
   fullName: currentUser.name,
   email: "amina.hassan@example.dj",

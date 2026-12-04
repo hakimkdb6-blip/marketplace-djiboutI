@@ -108,6 +108,56 @@ export type OrderPaymentStatus =
 
 export type OrderDeliveryMethod = "handoff" | "courier";
 
+export type DeliveryMethod = "SELF_ARRANGED" | "PARTNER_COURIER";
+
+export type DeliveryStatus =
+  | "NOT_STARTED"
+  | "READY_FOR_PICKUP"
+  | "PICKED_UP"
+  | "IN_TRANSIT"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED"
+  | "DELIVERY_FAILED"
+  | "RETURNED"
+  | "CANCELLED";
+
+export interface TrackingEvent {
+  id: string;
+  deliveryId: string;
+  status: DeliveryStatus;
+  description: Record<Locale, string>;
+  location?: string;
+  createdAt: string;
+}
+
+export interface Courier {
+  id: string;
+  name: string;
+  phone: string;
+  serviceArea: string;
+  status: "active" | "inactive";
+}
+
+export interface Delivery {
+  id: string;
+  orderId: string;
+  trackingNumber: string;
+  buyerId: string;
+  sellerId: string;
+  deliveryMethod: DeliveryMethod;
+  courierName?: string;
+  courierPhone?: string;
+  pickupAddress: string;
+  deliveryAddress: string;
+  estimatedDeliveryDate: string;
+  actualDeliveryDate?: string;
+  shippingFee: number;
+  status: DeliveryStatus;
+  createdAt: string;
+  updatedAt: string;
+  trackingEvents: TrackingEvent[];
+}
+
 export interface OrderItem {
   productId: string;
   title: Record<Locale, string>;
@@ -118,6 +168,8 @@ export interface OrderItem {
   unitPriceDJF: number;
   subtotalDJF: number;
 }
+
+
 
 export interface Order {
   id: string;

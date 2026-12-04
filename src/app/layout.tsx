@@ -62,11 +62,11 @@ export default function RootLayout({
           <LocaleProvider>
             <NotificationsProvider>
               <ReviewsProvider>
-                <div className="flex min-h-screen flex-col">
-                  <Header />
-                  <div className="flex-1">{children}</div>
-                  <Footer />
-                </div>
+                                    <div className="flex min-h-screen flex-col">
+                      <Header />
+                      <div className="flex-1">{children}</div>
+                      <Footer />
+                    </div>
               </ReviewsProvider>
             </NotificationsProvider>
           </LocaleProvider>

@@ -78,6 +78,7 @@ export function Header() {
           </div>
 
           <div className="ms-auto flex items-center gap-2 sm:gap-3">
+
             <Link
               href="/dashboard/notifications"
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-text-muted transition hover:text-text"
@@ -198,39 +199,6 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-            </nav>
-            <div className="mt-8 border-t border-border pt-6">
-              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-text-soft">
-                {t.nav.language}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {primaryLocales.map((l) => (
-                  <button
-                    key={l}
-                    onClick={() => setLocale(l as Locale)}
-                    className={`rounded-xl border px-3 py-2 text-sm ${
-                      locale === l
-                        ? "border-primary bg-primary-soft text-primary"
-                        : "border-border text-text-muted"
-                    }`}
-                  >
-                    {localeNames[l as Locale]}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="mt-6 border-t border-border pt-6">
-              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-text-soft">
-                {t.nav.theme}
-              </p>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="flex w-full items-center gap-2 rounded-xl border border-border px-3 py-3 text-sm text-text-muted transition hover:text-text"
-              >
-                <ThemeIcon size={16} />
-                {themeLabel}
-              </button>
             </div>
             <div className="mt-8 flex flex-col gap-2">
               <Link href="/login" className="rounded-full border border-border px-4 py-2.5 text-center text-sm font-medium">
