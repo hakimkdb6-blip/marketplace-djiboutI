@@ -13,6 +13,7 @@ import { useOrders } from "@/components/dashboard/orders/OrdersContext";
 import { Badge } from "@/components/ui/Badge";
 import { formatDJF } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import type { OrderPaymentStatus, PaymentMethod } from "@/types";
 
 export function CheckoutSuccessClient() {
   const { locale, t } = useI18n();
@@ -75,6 +76,21 @@ export function CheckoutSuccessClient() {
     lastReceipt.deliveryMethod === "PARTNER_COURIER"
       ? t.checkout.partnerCourierTitle
       : t.checkout.selfArrangedTitle;
+
+  const paymentMethodLabel = (method?: PaymentMethod) => {
+    if (method === "MOBILE_MONEY") return t.checkout.payment.mobileMoney.title;
+    if (method === "BANK_CARD") return t.checkout.payment.bankCard.title;
+    return t.checkout.payment.cashOnDelivery.title;
+  };
+
+  const paymentStatusLabel = (status?: OrderPaymentStatus) => {
+    if (status === "PAID") return t.checkout.success.paymentStatusPaid;
+    if (status === "FAILED") return t.checkout.success.paymentStatusFailed;
+    return t.checkout.success.paymentStatusPending;
+  };
+
+  const receiptPaymentMethod = lastReceipt.paymentMethod ?? "CASH_ON_DELIVERY";
+  const receiptPaymentStatus = lastReceipt.paymentStatus ?? "PENDING";
 
   return (
     <main className="section-space">
@@ -154,40 +170,22 @@ export function CheckoutSuccessClient() {
               </h2>
               <dl className="mt-4 space-y-2 text-sm">
                 <div>
-                  <dt className="text-xs text-text-muted">
-                    {t.checkout.fullName}
-                  </dt>
-                  <dd className="font-medium text-text">
-                    {lastReceipt.customer.fullName}
-                  </dd>
+                  <dt className="text-xs text-text-muted">{t.checkout.fullName}</dt>
+                  <dd className="font-medium text-text">{lastReceipt.customer.fullName}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-text-muted">
-                    {t.checkout.phone}
-                  </dt>
-                  <dd className="font-medium text-text">
-                    {lastReceipt.customer.phone}
-                  </dd>
+                  <dt className="text-xs text-text-muted">{t.checkout.phone}</dt>
+                  <dd className="font-medium text-text">{lastReceipt.customer.phone}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-text-muted">
-                    {t.checkout.email}
-                  </dt>
-                  <dd className="font-medium text-text">
-                    {lastReceipt.customer.email}
-                  </dd>
+                  <dt className="text-xs text-text-muted">{t.checkout.email}</dt>
+                  <dd className="font-medium text-text">{lastReceipt.customer.email}</dd>
                 </div>
-                {(lastReceipt.customer.address ||
-                  lastReceipt.customer.city) && (
+                {(lastReceipt.customer.address || lastReceipt.customer.city) && (
                   <div>
-                    <dt className="text-xs text-text-muted">
-                      {t.checkout.address}
-                    </dt>
+                    <dt className="text-xs text-text-muted">{t.checkout.address}</dt>
                     <dd className="font-medium text-text">
-                      {[
-                        lastReceipt.customer.address,
-                        lastReceipt.customer.city,
-                      ]
+                      {[lastReceipt.customer.address, lastReceipt.customer.city]
                         .filter(Boolean)
                         .join(", ")}
                     </dd>
@@ -195,12 +193,8 @@ export function CheckoutSuccessClient() {
                 )}
                 {lastReceipt.customer.instructions && (
                   <div>
-                    <dt className="text-xs text-text-muted">
-                      {t.checkout.instructions}
-                    </dt>
-                    <dd className="text-text-muted">
-                      {lastReceipt.customer.instructions}
-                    </dd>
+                    <dt className="text-xs text-text-muted">{t.checkout.instructions}</dt>
+                    <dd className="text-text-muted">{lastReceipt.customer.instructions}</dd>
                   </div>
                 )}
               </dl>
@@ -212,23 +206,23 @@ export function CheckoutSuccessClient() {
               </h2>
               <dl className="mt-4 space-y-2.5 text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-text-muted">
-                    {t.checkout.deliveryMethodLabel}
-                  </dt>
+                  <dt className="text-text-muted">{t.checkout.deliveryMethodLabel}</dt>
                   <dd className="font-medium text-text">{deliveryLabel}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-text-muted">
-                    {t.cart.productsSubtotal}
-                  </dt>
-                  <dd className="font-medium text-text">
-                    {formatDJF(lastReceipt.subtotalDJF)}
-                  </dd>
+                  <dt className="text-text-muted">{t.checkout.success.paymentMethod}</dt>
+                  <dd className="font-medium text-text">{paymentMethodLabel(receiptPaymentMethod)}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-text-muted">
-                    {t.checkout.success.shippingFee}
-                  </dt>
+                  <dt className="text-text-muted">{t.checkout.success.paymentStatus}</dt>
+                  <dd className="font-medium text-text">{paymentStatusLabel(receiptPaymentStatus)}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-text-muted">{t.cart.productsSubtotal}</dt>
+                  <dd className="font-medium text-text">{formatDJF(lastReceipt.subtotalDJF)}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-text-muted">{t.checkout.success.shippingFee}</dt>
                   <dd className="font-medium text-text">
                     {lastReceipt.shippingFeeDJF > 0
                       ? formatDJF(lastReceipt.shippingFeeDJF)

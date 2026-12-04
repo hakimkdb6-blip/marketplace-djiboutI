@@ -1,14 +1,18 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Banknote,
   CheckCircle2,
+  CreditCard,
   Handshake,
   Info,
+  Loader2,
+  Phone,
   ShoppingBag,
   Truck,
 } from "lucide-react";
@@ -23,8 +27,10 @@ import {
 import { isValidEmail, isValidPhone } from "@/lib/auth/validation";
 import {
   buildCheckoutOrders,
+  resolvePaymentStatus,
   validateCheckout,
   type CheckoutErrorCode,
+  type SimulatedPaymentOutcome,
 } from "@/lib/cart/checkout";
 import { lineSubtotal } from "@/lib/cart/rules";
 import {
@@ -38,13 +44,21 @@ import type {
   CheckoutCustomer,
   CheckoutReceipt,
   DeliveryMethod,
+  PaymentMethod,
 } from "@/types";
+
+const PAYMENT_METHODS: PaymentMethod[] = [
+  "MOBILE_MONEY",
+  "BANK_CARD",
+  "CASH_ON_DELIVERY",
+];
 
 export function CheckoutPageClient() {
   const { locale, t } = useI18n();
   const router = useRouter();
   const { items, subtotalDJF, hydrated, clearCart, setLastReceipt } = useCart();
   const { orders, addOrders } = useOrders();
+  const submitLockRef = useRef(false);
 
   const [customer, setCustomer] = useState<CheckoutCustomer>({
     fullName: dashboardProfile.fullName,
@@ -56,8 +70,20 @@ export function CheckoutPageClient() {
   });
 
   const [method, setMethod] = useState<DeliveryMethod>("PARTNER_COURIER");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("MOBILE_MONEY");
+  const [mobileMoneyPhone, setMobileMoneyPhone] = useState(dashboardProfile.phone);
+  const [mobileMoneyConfirmed, setMobileMoneyConfirmed] = useState(false);
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardName, setCardName] = useState(dashboardProfile.fullName);
+  const [cardCvv, setCardCvv] = useState("");
+  const [paymentOutcome, setPaymentOutcome] =
+    useState<SimulatedPaymentOutcome>("SUCCESS");
   const [errorCode, setErrorCode] = useState<CheckoutErrorCode | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState<
+    "idle" | "processing" | "success" | "failure"
+  >("idle");
 
   const sellers = sellerCount(items.map((item) => item.sellerId));
   const shippingFee = calculateShippingFee(method, sellers);
@@ -66,35 +92,66 @@ export function CheckoutPageClient() {
     .filter(Boolean)
     .join(", ");
 
+  function clearFeedback() {
+    if (errorCode) setErrorCode(null);
+    if (paymentMessage === "failure") setPaymentMessage("idle");
+  }
+
   function updateField<K extends keyof CheckoutCustomer>(
     field: K,
     value: CheckoutCustomer[K],
   ) {
     setCustomer((prev) => ({ ...prev, [field]: value }));
-    if (errorCode) setErrorCode(null);
+    clearFeedback();
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (submitLockRef.current || submitting) return;
+
     const err = validateCheckout({
       items,
       customer,
       method,
+      paymentMethod,
+      mobileMoneyPhone,
+      mobileMoneyConfirmed,
+      cardNumber,
+      cardExpiry,
+      cardName,
+      cardCvv,
+      paymentOutcome,
       phoneValid: isValidPhone(customer.phone),
       emailValid: isValidEmail(customer.email),
     });
 
     if (err) {
       setErrorCode(err);
+      if (err === "paymentFailed") setPaymentMessage("failure");
       return;
     }
 
+    submitLockRef.current = true;
     setSubmitting(true);
+    setErrorCode(null);
+    setPaymentMessage("processing");
+
     try {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+
+      if (paymentMethod !== "CASH_ON_DELIVERY" && paymentOutcome === "FAILURE") {
+        setPaymentMessage("failure");
+        setErrorCode("paymentFailed");
+        return;
+      }
+
+      const paymentStatus = resolvePaymentStatus(paymentMethod, paymentOutcome);
       const createdOrders = buildCheckoutOrders({
         items,
         customer,
         method,
+        paymentMethod,
+        paymentStatus,
         buyerId: currentUser.id,
         existingOrderNumbers: orders.map((o) => o.orderNumber),
       });
@@ -104,18 +161,22 @@ export function CheckoutPageClient() {
         orderIds: createdOrders.map((o) => o.id),
         customer: { ...customer },
         deliveryMethod: method,
+        paymentMethod,
+        paymentStatus,
         subtotalDJF,
         shippingFeeDJF: shippingFee,
         totalDJF: total,
         createdAt: new Date().toISOString(),
       };
 
+      setPaymentMessage("success");
       addOrders(createdOrders);
       setLastReceipt(receipt);
       clearCart();
       router.push("/checkout/success");
     } finally {
       setSubmitting(false);
+      submitLockRef.current = false;
     }
   }
 
@@ -167,6 +228,12 @@ export function CheckoutPageClient() {
     );
   }
 
+  const paymentTitle = (value: PaymentMethod) => {
+    if (value === "MOBILE_MONEY") return t.checkout.payment.mobileMoney.title;
+    if (value === "BANK_CARD") return t.checkout.payment.bankCard.title;
+    return t.checkout.payment.cashOnDelivery.title;
+  };
+
   return (
     <main className="section-space">
       <div className="container-page">
@@ -192,6 +259,18 @@ export function CheckoutPageClient() {
           </div>
         )}
 
+        {paymentMessage === "processing" && (
+          <div className="mt-4 flex items-center gap-2 rounded-2xl border border-primary/20 bg-primary-soft/40 px-4 py-3 text-sm font-medium text-primary">
+            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            {t.checkout.payment.processing}
+          </div>
+        )}
+        {paymentMessage === "failure" && !errorCode && (
+          <div className="mt-4 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+            {t.checkout.payment.failure}
+          </div>
+        )}
+
         <form
           onSubmit={handleSubmit}
           noValidate
@@ -205,10 +284,7 @@ export function CheckoutPageClient() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label
-                    htmlFor="checkout-fullName"
-                    className="block text-sm font-medium text-text"
-                  >
+                  <label htmlFor="checkout-fullName" className="block text-sm font-medium text-text">
                     {t.checkout.fullName}
                   </label>
                   <input
@@ -223,10 +299,7 @@ export function CheckoutPageClient() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="checkout-phone"
-                    className="block text-sm font-medium text-text"
-                  >
+                  <label htmlFor="checkout-phone" className="block text-sm font-medium text-text">
                     {t.checkout.phone}
                   </label>
                   <input
@@ -241,10 +314,7 @@ export function CheckoutPageClient() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="checkout-email"
-                    className="block text-sm font-medium text-text"
-                  >
+                  <label htmlFor="checkout-email" className="block text-sm font-medium text-text">
                     {t.checkout.email}
                   </label>
                   <input
@@ -259,10 +329,7 @@ export function CheckoutPageClient() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="checkout-address"
-                    className="block text-sm font-medium text-text"
-                  >
+                  <label htmlFor="checkout-address" className="block text-sm font-medium text-text">
                     {t.checkout.address}
                   </label>
                   <input
@@ -277,10 +344,7 @@ export function CheckoutPageClient() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="checkout-city"
-                    className="block text-sm font-medium text-text"
-                  >
+                  <label htmlFor="checkout-city" className="block text-sm font-medium text-text">
                     {t.checkout.city}
                   </label>
                   <input
@@ -295,19 +359,14 @@ export function CheckoutPageClient() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label
-                    htmlFor="checkout-instructions"
-                    className="block text-sm font-medium text-text"
-                  >
+                  <label htmlFor="checkout-instructions" className="block text-sm font-medium text-text">
                     {t.checkout.instructions}
                   </label>
                   <textarea
                     id="checkout-instructions"
                     rows={3}
                     value={customer.instructions}
-                    onChange={(e) =>
-                      updateField("instructions", e.target.value)
-                    }
+                    onChange={(e) => updateField("instructions", e.target.value)}
                     placeholder={t.checkout.instructionsPlaceholder}
                     className="mt-1.5 w-full rounded-xl border border-border bg-surface p-3.5 text-sm text-text placeholder:text-text-soft focus:border-primary/40 focus:outline-none focus:ring-4 focus:ring-ring"
                   />
@@ -335,41 +394,23 @@ export function CheckoutPageClient() {
                         name="deliveryMethod"
                         value="PARTNER_COURIER"
                         checked={method === "PARTNER_COURIER"}
-                        onChange={() => {
-                          setMethod("PARTNER_COURIER");
-                          setErrorCode(null);
-                        }}
+                        onChange={() => { setMethod("PARTNER_COURIER"); clearFeedback(); }}
                         className="mt-1 accent-primary"
                       />
                       <div>
-                        <p className="font-display text-sm font-semibold text-text">
-                          {t.checkout.partnerCourierTitle}
-                        </p>
-                        <p className="mt-1 text-xs leading-5 text-text-muted">
-                          {t.checkout.partnerCourierDesc}
-                        </p>
+                        <p className="font-display text-sm font-semibold text-text">{t.checkout.partnerCourierTitle}</p>
+                        <p className="mt-1 text-xs leading-5 text-text-muted">{t.checkout.partnerCourierDesc}</p>
                       </div>
                     </div>
-                    <Truck
-                      size={18}
-                      className="shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
+                    <Truck size={18} className="shrink-0 text-primary" aria-hidden="true" />
                   </div>
                   <div className="mt-4 space-y-1 border-t border-border/80 pt-3 text-xs">
                     <p className="font-semibold text-primary">
                       {t.checkout.partnerCourierFeeLabel
-                        .replace(
-                          "{fee}",
-                          formatDJF(
-                            calculateShippingFee("PARTNER_COURIER", sellers),
-                          ),
-                        )
+                        .replace("{fee}", formatDJF(calculateShippingFee("PARTNER_COURIER", sellers)))
                         .replace("{sellers}", String(sellers))}
                     </p>
-                    <p className="text-text-muted">
-                      {t.checkout.partnerCourierEta}
-                    </p>
+                    <p className="text-text-muted">{t.checkout.partnerCourierEta}</p>
                   </div>
                 </label>
 
@@ -387,41 +428,196 @@ export function CheckoutPageClient() {
                         name="deliveryMethod"
                         value="SELF_ARRANGED"
                         checked={method === "SELF_ARRANGED"}
-                        onChange={() => {
-                          setMethod("SELF_ARRANGED");
-                          setErrorCode(null);
-                        }}
+                        onChange={() => { setMethod("SELF_ARRANGED"); clearFeedback(); }}
                         className="mt-1 accent-primary"
                       />
                       <div>
-                        <p className="font-display text-sm font-semibold text-text">
-                          {t.checkout.selfArrangedTitle}
-                        </p>
-                        <p className="mt-1 text-xs leading-5 text-text-muted">
-                          {t.checkout.selfArrangedDesc}
-                        </p>
+                        <p className="font-display text-sm font-semibold text-text">{t.checkout.selfArrangedTitle}</p>
+                        <p className="mt-1 text-xs leading-5 text-text-muted">{t.checkout.selfArrangedDesc}</p>
                       </div>
                     </div>
-                    <Handshake
-                      size={18}
-                      className="shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
+                    <Handshake size={18} className="shrink-0 text-primary" aria-hidden="true" />
                   </div>
                   <div className="mt-4 border-t border-border/80 pt-3 text-xs">
-                    <p className="font-semibold text-success">
-                      {t.checkout.selfArrangedNoFee}
-                    </p>
+                    <p className="font-semibold text-success">{t.checkout.selfArrangedNoFee}</p>
                   </div>
                 </label>
               </div>
 
               {method === "PARTNER_COURIER" && addressPreview && (
                 <div className="mt-4 rounded-xl bg-surface-alt px-4 py-3 text-xs text-text-muted">
-                  <span className="font-medium text-text">
-                    {t.checkout.deliveryAddressPreview}{" "}
-                  </span>
+                  <span className="font-medium text-text">{t.checkout.deliveryAddressPreview} </span>
                   {addressPreview}
+                </div>
+              )}
+            </section>
+
+            <section className="card-base p-6">
+              <h2 className="font-display text-lg font-semibold text-text">
+                {t.checkout.paymentTitle}
+              </h2>
+
+              <div className="mt-4 grid gap-3">
+                {PAYMENT_METHODS.map((value) => {
+                  const selected = paymentMethod === value;
+                  const Icon = value === "MOBILE_MONEY" ? Phone : value === "BANK_CARD" ? CreditCard : Banknote;
+                  const desc =
+                    value === "MOBILE_MONEY"
+                      ? t.checkout.payment.mobileMoney.desc
+                      : value === "BANK_CARD"
+                        ? t.checkout.payment.bankCard.desc
+                        : t.checkout.payment.cashOnDelivery.desc;
+                  return (
+                    <label
+                      key={value}
+                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
+                        selected
+                          ? "border-primary bg-primary-soft/40 ring-2 ring-primary/20"
+                          : "border-border bg-surface hover:border-border-strong"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={value}
+                        checked={selected}
+                        onChange={() => { setPaymentMethod(value); clearFeedback(); }}
+                        className="mt-1 accent-primary"
+                      />
+                      <Icon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                      <div>
+                        <p className="font-display text-sm font-semibold text-text">{paymentTitle(value)}</p>
+                        <p className="mt-1 text-xs leading-5 text-text-muted">{desc}</p>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-border bg-surface-alt/40 p-4">
+                {paymentMethod === "MOBILE_MONEY" && (
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="mm-phone" className="block text-sm font-medium text-text">
+                        {t.checkout.payment.mobileMoney.phoneLabel}
+                      </label>
+                      <input
+                        id="mm-phone"
+                        type="tel"
+                        value={mobileMoneyPhone}
+                        onChange={(e) => { setMobileMoneyPhone(e.target.value); clearFeedback(); }}
+                        placeholder={t.checkout.payment.mobileMoney.phonePlaceholder}
+                        className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text placeholder:text-text-soft focus:border-primary/40 focus:outline-none focus:ring-4 focus:ring-ring"
+                      />
+                    </div>
+                    <label className="flex items-start gap-3 rounded-xl border border-border bg-surface p-3 text-sm text-text">
+                      <input
+                        type="checkbox"
+                        checked={mobileMoneyConfirmed}
+                        onChange={(e) => { setMobileMoneyConfirmed(e.target.checked); clearFeedback(); }}
+                        className="mt-0.5 accent-primary"
+                      />
+                      <span>
+                        <span className="font-medium">{t.checkout.payment.mobileMoney.confirmLabel}</span>
+                        <span className="mt-1 block text-xs leading-5 text-text-muted">
+                          {t.checkout.payment.mobileMoney.confirmHint}
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                {paymentMethod === "BANK_CARD" && (
+                  <div className="space-y-4">
+                    <p className="text-xs leading-5 text-text-muted">
+                      {t.checkout.payment.bankCard.securityNote}
+                    </p>
+                    <div>
+                      <label htmlFor="card-number" className="block text-sm font-medium text-text">
+                        {t.checkout.payment.bankCard.numberLabel}
+                      </label>
+                      <input
+                        id="card-number"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={cardNumber}
+                        onChange={(e) => { setCardNumber(e.target.value); clearFeedback(); }}
+                        placeholder={t.checkout.payment.bankCard.numberPlaceholder}
+                        className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text placeholder:text-text-soft focus:border-primary/40 focus:outline-none focus:ring-4 focus:ring-ring"
+                      />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="card-expiry" className="block text-sm font-medium text-text">
+                          {t.checkout.payment.bankCard.expiryLabel}
+                        </label>
+                        <input
+                          id="card-expiry"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={cardExpiry}
+                          onChange={(e) => { setCardExpiry(e.target.value); clearFeedback(); }}
+                          placeholder={t.checkout.payment.bankCard.expiryPlaceholder}
+                          className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text placeholder:text-text-soft focus:border-primary/40 focus:outline-none focus:ring-4 focus:ring-ring"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="card-cvv" className="block text-sm font-medium text-text">
+                          {t.checkout.payment.bankCard.cvvLabel}
+                        </label>
+                        <input
+                          id="card-cvv"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={cardCvv}
+                          onChange={(e) => { setCardCvv(e.target.value); clearFeedback(); }}
+                          placeholder={t.checkout.payment.bankCard.cvvPlaceholder}
+                          className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text placeholder:text-text-soft focus:border-primary/40 focus:outline-none focus:ring-4 focus:ring-ring"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="card-name" className="block text-sm font-medium text-text">
+                        {t.checkout.payment.bankCard.nameLabel}
+                      </label>
+                      <input
+                        id="card-name"
+                        type="text"
+                        autoComplete="off"
+                        value={cardName}
+                        onChange={(e) => { setCardName(e.target.value); clearFeedback(); }}
+                        placeholder={t.checkout.payment.bankCard.namePlaceholder}
+                        className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text placeholder:text-text-soft focus:border-primary/40 focus:outline-none focus:ring-4 focus:ring-ring"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {paymentMethod === "CASH_ON_DELIVERY" && (
+                  <div className="rounded-xl border border-success/20 bg-success/5 p-4 text-sm text-text">
+                    <p className="font-medium text-success">{t.checkout.payment.cashOnDelivery.title}</p>
+                    <p className="mt-2 leading-6 text-text-muted">{t.checkout.payment.cashOnDelivery.note}</p>
+                  </div>
+                )}
+              </div>
+
+              {paymentMethod !== "CASH_ON_DELIVERY" && (
+                <div className="mt-4">
+                  <label htmlFor="payment-outcome" className="block text-xs font-medium text-text-muted">
+                    {t.checkout.payment.simulationLabel}
+                  </label>
+                  <select
+                    id="payment-outcome"
+                    value={paymentOutcome}
+                    onChange={(e) => {
+                      setPaymentOutcome(e.target.value as SimulatedPaymentOutcome);
+                      clearFeedback();
+                    }}
+                    className="mt-1.5 h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-text focus:border-primary/40 focus:outline-none focus:ring-4 focus:ring-ring sm:w-auto"
+                  >
+                    <option value="SUCCESS">{t.checkout.payment.simulationSuccess}</option>
+                    <option value="FAILURE">{t.checkout.payment.simulationFailure}</option>
+                  </select>
                 </div>
               )}
             </section>
@@ -434,30 +630,15 @@ export function CheckoutPageClient() {
 
             <ul className="mt-4 divide-y divide-border">
               {items.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-center gap-3 py-3 first:pt-0"
-                >
+                <li key={item.id} className="flex items-center gap-3 py-3 first:pt-0">
                   <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-alt">
-                    <Image
-                      src={item.productImage}
-                      alt={item.productTitle[locale]}
-                      fill
-                      className="object-cover"
-                      sizes="48px"
-                    />
+                    <Image src={item.productImage} alt={item.productTitle[locale]} fill className="object-cover" sizes="48px" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-text">
-                      {item.productTitle[locale]}
-                    </p>
-                    <p className="text-xs text-text-muted">
-                      {item.quantity} × {formatDJF(item.unitPrice)}
-                    </p>
+                    <p className="truncate text-sm font-medium text-text">{item.productTitle[locale]}</p>
+                    <p className="text-xs text-text-muted">{item.quantity} × {formatDJF(item.unitPrice)}</p>
                   </div>
-                  <p className="text-sm font-semibold text-text">
-                    {formatDJF(lineSubtotal(item.unitPrice, item.quantity))}
-                  </p>
+                  <p className="text-sm font-semibold text-text">{formatDJF(lineSubtotal(item.unitPrice, item.quantity))}</p>
                 </li>
               ))}
             </ul>
@@ -465,62 +646,48 @@ export function CheckoutPageClient() {
             <dl className="mt-4 space-y-2.5 border-t border-border pt-4 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-text-muted">{t.cart.productsSubtotal}</dt>
+                <dd className="font-medium text-text">{formatDJF(subtotalDJF)}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-text-muted">{t.checkout.deliveryMethodLabel}</dt>
                 <dd className="font-medium text-text">
-                  {formatDJF(subtotalDJF)}
+                  {method === "PARTNER_COURIER" ? t.checkout.partnerCourierTitle : t.checkout.selfArrangedTitle}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-text-muted">
-                  {t.checkout.deliveryMethodLabel}
-                </dt>
-                <dd className="font-medium text-text">
-                  {method === "PARTNER_COURIER"
-                    ? t.checkout.partnerCourierTitle
-                    : t.checkout.selfArrangedTitle}
-                </dd>
+                <dt className="text-text-muted">{t.checkout.payment.methodLabel}</dt>
+                <dd className="font-medium text-text">{paymentTitle(paymentMethod)}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-text-muted">{t.checkout.shippingFee}</dt>
-                <dd className="font-medium text-text">
-                  {shippingFee > 0 ? formatDJF(shippingFee) : t.checkout.free}
-                </dd>
+                <dd className="font-medium text-text">{shippingFee > 0 ? formatDJF(shippingFee) : t.checkout.free}</dd>
               </div>
               <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                <dt className="font-display text-base font-semibold text-text">
-                  {t.checkout.grandTotal}
-                </dt>
-                <dd className="font-display text-xl font-semibold text-primary">
-                  {formatDJF(total)}
-                </dd>
+                <dt className="font-display text-base font-semibold text-text">{t.checkout.grandTotal}</dt>
+                <dd className="font-display text-xl font-semibold text-primary">{formatDJF(total)}</dd>
               </div>
             </dl>
 
             <div className="mt-4 space-y-2 rounded-xl bg-surface-alt p-3 text-xs leading-5 text-text-muted">
               <p className="flex items-start gap-2">
-                <Info
-                  size={14}
-                  className="mt-0.5 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
+                <Info size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                 <span>{t.checkout.noCommissionNote}</span>
               </p>
               <p className="flex items-start gap-2">
-                <CheckCircle2
-                  size={14}
-                  className="mt-0.5 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
+                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                 <span>{t.checkout.prototypeNotice}</span>
               </p>
             </div>
 
-            <Button
-              type="submit"
-              size="lg"
-              disabled={submitting}
-              className="mt-6 w-full"
-            >
-              {submitting ? t.checkout.submitting : t.checkout.confirmOrder}
+            <Button type="submit" size="lg" disabled={submitting} className="mt-6 w-full">
+              {submitting ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                  {t.checkout.processingPayment}
+                </span>
+              ) : (
+                t.checkout.confirmOrder
+              )}
             </Button>
           </aside>
         </form>

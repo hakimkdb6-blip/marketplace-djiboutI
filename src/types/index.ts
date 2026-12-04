@@ -194,11 +194,23 @@ export interface CheckoutCustomer {
   instructions: string;
 }
 
+export type PaymentMethod = "MOBILE_MONEY" | "BANK_CARD" | "CASH_ON_DELIVERY";
+
+export interface PaymentDetails {
+  mobilePhone?: string;
+  cardholderName?: string;
+  cardNumber?: string;
+  expiryDate?: string;
+  cvv?: string;
+}
+
 export interface CheckoutReceipt {
   id: string;
   orderIds: string[];
   customer: CheckoutCustomer;
   deliveryMethod: DeliveryMethod;
+  paymentMethod: PaymentMethod;
+  paymentStatus: OrderPaymentStatus;
   subtotalDJF: number;
   shippingFeeDJF: number;
   totalDJF: number;
