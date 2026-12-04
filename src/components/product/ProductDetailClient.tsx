@@ -238,6 +238,7 @@ export function ProductDetailClient({
                 size="lg"
                 className="min-w-[180px] flex-1"
                 onClick={handleAddToCart}
+                disabled={!canBuy}
               >
                 {cartFeedback?.ok ? (
                   <Check size={18} aria-hidden="true" />
@@ -258,7 +259,14 @@ export function ProductDetailClient({
               </Button>
             </div>
 
-            {cartFeedback && (
+            {!canBuy ? (
+              <div
+                role="status"
+                className="rounded-2xl border border-border bg-surface-alt px-4 py-3 text-sm font-medium text-text-muted"
+              >
+                {t.cart.errors.exchange_only}
+              </div>
+            ) : cartFeedback ? (
               <div
                 role={cartFeedback.ok ? "status" : "alert"}
                 className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm ${
@@ -270,7 +278,7 @@ export function ProductDetailClient({
                 <span className="font-medium">
                   {cartFeedback.ok
                     ? t.cart.added
-                    : t.cart.errors[cartFeedback.error]}
+                    : t.cart.errors[cartFeedback.error] ?? t.cart.errors.unavailable}
                 </span>
                 {cartFeedback.ok && (
                   <Link
@@ -281,7 +289,7 @@ export function ProductDetailClient({
                   </Link>
                 )}
               </div>
-            )}
+            ) : null}
 
             <div className="flex flex-wrap gap-2">
               <Button

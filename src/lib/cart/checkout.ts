@@ -47,6 +47,8 @@ export function validateCheckout(draft: CheckoutDraft): CheckoutErrorCode | null
     if (error === "own_product") return "own_product";
     if (error === "exchange_only") return "exchange_only";
     if (error) return "unavailable";
+    if (Math.round(product!.priceDJF) !== Math.round(item.unitPrice)) return "unavailable";
+    if (lineSubtotal(item.unitPrice, item.quantity) !== Math.round(item.unitPrice) * Math.round(item.quantity)) return "unavailable";
     if (isSecondHand(item.condition) && item.quantity !== 1) return "stock";
   }
   return null;

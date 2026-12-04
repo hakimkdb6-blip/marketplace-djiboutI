@@ -41,6 +41,7 @@ export const cartTranslations = {
         out_of_stock: "Quantité demandée supérieure au stock disponible.",
         second_hand: "Un article d'occasion ne peut être commandé qu'en quantité 1.",
         unavailable: "Cet article n'est plus disponible à la vente.",
+        unknown: "Une erreur est survenue. Veuillez réessayer.",
       },
     },
     checkout: {
@@ -159,6 +160,7 @@ export const cartTranslations = {
         out_of_stock: "Requested quantity exceeds available stock.",
         second_hand: "Second-hand items are limited to a quantity of 1.",
         unavailable: "This item is no longer available for purchase.",
+        unknown: "Something went wrong. Please try again.",
       },
     },
     checkout: {
@@ -273,6 +275,7 @@ export const cartTranslations = {
         out_of_stock: "الكمية المطلوبة تتجاوز المخزون المتاح.",
         second_hand: "المنتجات المستعملة محدودة بكمية 1 فقط.",
         unavailable: "هذا المنتج لم يعد متاحاً للبيع.",
+        unknown: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
       },
     },
     checkout: {
@@ -383,6 +386,7 @@ export const cartTranslations = {
         out_of_stock: "Tirada la codsaday waxay ka badan tahay kaydka diyaarka ah.",
         second_hand: "Alaabta la isticmaalay waxaa lagu dalban karaa tiro 1 kaliya.",
         unavailable: "Alaabtan hadda diyaar uma aha iib.",
+        unknown: "Waxbaa qaldamay. Fadlan isku day mar kale.",
       },
     },
     checkout: {

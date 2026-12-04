@@ -156,7 +156,9 @@ export function ProductCard({ product }: { product: Product }) {
               }`}
             >
               <span>
-                {feedback.ok ? t.cart.added : t.cart.errors[feedback.error]}
+                {feedback.ok
+                  ? t.cart.added
+                  : t.cart.errors[feedback.error] ?? t.cart.errors.unavailable}
               </span>
               {feedback.ok && (
                 <Link

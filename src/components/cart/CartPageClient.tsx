@@ -134,7 +134,7 @@ export function CartPageClient() {
             role="alert"
             className="mt-6 rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
           >
-            {t.cart.errors[errorCode]}
+            {t.cart.errors[errorCode] ?? t.cart.errors.unavailable}
           </div>
         )}
 
