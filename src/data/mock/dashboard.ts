@@ -81,3 +81,9 @@ export const dashboardProfile: DashboardUserProfile = {
   avatar: currentUser.avatar,
   bio: "Passionnée de mode durable et d'échanges locaux à Djibouti.",
 };
+
+/** Delivery details already used for Amina's mock orders. */
+export const currentUserDelivery = {
+  address: "Quartier 7, Djibouti Ville",
+  city: currentUser.location,
+};

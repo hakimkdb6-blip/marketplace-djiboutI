@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n";
 import { formatDate, formatDJF } from "@/lib/format";
-import { orders as initialOrders, users } from "@/data/mock";
+import { orders as initialOrders, users, getDeliveryByOrderId } from "@/data/mock";
+import { deliveryStatusTone } from "@/lib/delivery";
 import type { Order, OrderStatus, OrderPaymentStatus } from "@/types";
 
 export default function AdminOrdersPage() {
@@ -101,6 +102,8 @@ export default function AdminOrdersPage() {
               <div><p className="text-text-muted">{t.admin.orders.columns.total}</p><p className="text-text font-medium">{formatDJF(detail.totalDJF)}</p></div>
               <div><p className="text-text-muted">{t.admin.orders.columns.buyer}</p><p className="text-text">{users.find(u=>u.id===detail.buyerId)?.name ?? detail.buyerId}</p></div>
               <div><p className="text-text-muted">{t.admin.orders.columns.seller}</p><p className="text-text">{users.find(u=>u.id===detail.sellerId)?.name ?? detail.sellerId}</p></div>
+              {(() => { const d = getDeliveryByOrderId(detail.id); return d ? <div><p className="text-text-muted">{t.dashboard.deliveries.detail.currentStatus}</p><Badge tone={deliveryStatusTone(d.status)}>{t.dashboard.deliveries.status[d.status]}</Badge></div> : null; })()}
+              {(() => { const d = getDeliveryByOrderId(detail.id); return d ? <div><p className="text-text-muted">{t.dashboard.deliveries.detail.trackingNumber}</p><p className="text-text">{d.trackingNumber}</p></div> : null; })()}
             </div>
             <div className="mt-4 rounded-xl bg-surface-alt p-4 space-y-3">
               <p className="text-sm font-medium text-text">{t.admin.orders.simulateStatus}</p>

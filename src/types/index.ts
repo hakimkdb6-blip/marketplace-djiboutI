@@ -170,6 +170,40 @@ export interface OrderItem {
 }
 
 
+export interface CartItem {
+  id: string;
+  productId: string;
+  productTitle: Record<Locale, string>;
+  productImage: string;
+  sellerId: string;
+  sellerName: string;
+  unitPrice: number;
+  quantity: number;
+  availableQuantity: number;
+  condition: ProductCondition;
+  listingType: ListingType;
+  categoryId: string;
+}
+
+export interface CheckoutCustomer {
+  fullName: string;
+  phone: string;
+  email: string;
+  address: string;
+  city: string;
+  instructions: string;
+}
+
+export interface CheckoutReceipt {
+  id: string;
+  orderIds: string[];
+  customer: CheckoutCustomer;
+  deliveryMethod: DeliveryMethod;
+  subtotalDJF: number;
+  shippingFeeDJF: number;
+  totalDJF: number;
+  createdAt: string;
+}
 
 export interface Order {
   id: string;
@@ -208,6 +242,8 @@ export interface Product {
   seller: User;
   createdAt: string;
   featured?: boolean;
+  /** Sale stock for new items. Second-hand listings are always limited to 1. */
+  stock?: number;
   brand?: string;
   color?: Record<Locale, string>;
   status?: ProductListingStatus;

@@ -5,16 +5,26 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   ChevronRight,
   Heart,
+  Minus,
+  Plus,
   RefreshCw,
   Share2,
-  ShoppingBag,
+  ShoppingCart,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { useCart } from "@/components/cart/CartContext";
 import { categories } from "@/data/mock";
+import {
+  getAvailableQuantity,
+  isPurchasableListing,
+  isSecondHand,
+  type CartErrorCode,
+} from "@/lib/cart/rules";
 import { formatDate, formatDJF } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Product } from "@/types";
@@ -46,7 +56,12 @@ export function ProductDetailClient({
 }) {
   const { locale, t } = useI18n();
   const router = useRouter();
+  const { addItem } = useCart();
   const [isFavorite, setIsFavorite] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [cartFeedback, setCartFeedback] = useState<
+    { ok: true } | { ok: false; error: CartErrorCode } | null
+  >(null);
   const [dialog, setDialog] = useState<MockDialogKind | null>(null);
   const [shareMessage, setShareMessage] = useState<"copied" | "failed" | null>(
     null,
@@ -96,9 +111,16 @@ export function ProductDetailClient({
     (category) => category.id === product.categoryId,
   )?.name[locale];
 
-  const canBuy = product.listingType !== "exchange";
+  const canBuy = isPurchasableListing(product.listingType);
   const canExchange = product.listingType !== "sale";
+  const secondHand = isSecondHand(product.condition);
+  const availableQuantity = getAvailableQuantity(product);
   const exchangeValue = product.exchangeValueDJF ?? product.priceDJF;
+
+  function handleAddToCart() {
+    const result = addItem(product, secondHand ? 1 : quantity);
+    setCartFeedback(result);
+  }
 
   return (
     <main className="section-space">
@@ -173,15 +195,56 @@ export function ProductDetailClient({
               </p>
             </div>
 
+            {canBuy && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface-alt/60 px-4 py-3">
+                <div>
+                  <p className="text-xs font-medium text-text">{t.cart.quantity}</p>
+                  <p className="text-xs text-text-muted">
+                    {secondHand
+                      ? t.cart.secondHandNote
+                      : t.cart.stockLimit.replace("{count}", String(availableQuantity))}
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-2 py-1">
+                  <button
+                    type="button"
+                    disabled={secondHand || quantity <= 1}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label={t.cart.decreaseQty}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition hover:bg-surface-alt hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Minus size={14} aria-hidden="true" />
+                  </button>
+                  <span className="min-w-[1.5rem] text-center text-sm font-semibold text-text">
+                    {secondHand ? 1 : quantity}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={secondHand || quantity >= availableQuantity}
+                    onClick={() =>
+                      setQuantity((q) => Math.min(availableQuantity, q + 1))
+                    }
+                    aria-label={t.cart.increaseQty}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition hover:bg-surface-alt hover:text-text disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap gap-3">
               <Button
                 size="lg"
                 className="min-w-[180px] flex-1"
-                disabled={!canBuy}
-                onClick={() => setDialog("buy")}
+                onClick={handleAddToCart}
               >
-                <ShoppingBag size={18} aria-hidden="true" />
-                {t.detail.buyNow}
+                {cartFeedback?.ok ? (
+                  <Check size={18} aria-hidden="true" />
+                ) : (
+                  <ShoppingCart size={18} aria-hidden="true" />
+                )}
+                {t.cart.addToCart}
               </Button>
               <Button
                 size="lg"
@@ -194,6 +257,31 @@ export function ProductDetailClient({
                 {t.detail.proposeExchange}
               </Button>
             </div>
+
+            {cartFeedback && (
+              <div
+                role={cartFeedback.ok ? "status" : "alert"}
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm ${
+                  cartFeedback.ok
+                    ? "border-primary/30 bg-primary-soft text-primary"
+                    : "border-danger/30 bg-danger/10 text-danger"
+                }`}
+              >
+                <span className="font-medium">
+                  {cartFeedback.ok
+                    ? t.cart.added
+                    : t.cart.errors[cartFeedback.error]}
+                </span>
+                {cartFeedback.ok && (
+                  <Link
+                    href="/cart"
+                    className="font-semibold underline underline-offset-2 hover:opacity-80"
+                  >
+                    {t.cart.viewCart}
+                  </Link>
+                )}
+              </div>
+            )}
 
             <div className="flex flex-wrap gap-2">
               <Button

@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n";
 import { formatDate, formatDJF } from "@/lib/format";
-import { currentUser, orders as initialOrders, users } from "@/data/mock";
+import { currentUser, users } from "@/data/mock";
+import { useOrders } from "@/components/dashboard/orders/OrdersContext";
 import type { Order, OrderStatus } from "@/types";
 
 type OrderType = "all" | "purchases" | "sales";
@@ -67,7 +68,7 @@ function inDateRange(dateIso: string, from: string, to: string) {
 
 export default function DashboardOrdersPage() {
   const { t, locale } = useI18n();
-  const [orders] = useState<Order[]>(() => initialOrders.map((o) => ({ ...o, items: o.items.map((i) => ({ ...i })) })));
+  const { orders } = useOrders();
   const [type, setType] = useState<OrderType>("all");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");

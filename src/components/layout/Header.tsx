@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, Search, ShoppingBag, X, Globe, ChevronDown, Moon, Sun, Bell } from "lucide-react";
+import { Menu, Search, ShoppingBag, ShoppingCart, X, Globe, ChevronDown, Moon, Sun, Bell } from "lucide-react";
 import { useI18n, primaryLocales, localeNames } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { useNotifications } from "@/components/dashboard/notifications/NotificationsContext";
+import { useCart } from "@/components/cart/CartContext";
 import type { Locale } from "@/types";
 
 export function Header() {
   const { t, locale, setLocale } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const { unreadCount } = useNotifications();
+  const { totalQuantity } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
 
@@ -107,6 +109,24 @@ export function Header() {
               <ThemeIcon size={17} />
             </button>
 
+            <Link
+              href="/cart"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-text-muted transition hover:text-text"
+              aria-label={
+                totalQuantity > 0
+                  ? `${t.nav.cart} (${totalQuantity})`
+                  : t.nav.cart
+              }
+              title={t.nav.cart}
+            >
+              <ShoppingCart size={17} />
+              {totalQuantity > 0 && (
+                <span className="absolute -end-0.5 -top-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1 py-0.5 text-[10px] font-semibold leading-none text-white ring-2 ring-bg">
+                  {totalQuantity > 99 ? "99+" : totalQuantity}
+                </span>
+              )}
+            </Link>
+
             <div className="relative hidden sm:block">
               <button
                 onClick={() => setLangOpen((v) => !v)}
@@ -199,6 +219,51 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
+              <Link
+                href="/cart"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium text-text-muted hover:bg-surface-alt hover:text-text"
+              >
+                <span>{t.nav.cart}</span>
+                {totalQuantity > 0 && (
+                  <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-white">
+                    {totalQuantity > 99 ? "99+" : totalQuantity}
+                  </span>
+                )}
+              </Link>
+            </nav>
+            <div className="mt-8 border-t border-border pt-6">
+              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-text-soft">
+                {t.nav.language}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {primaryLocales.map((l) => (
+                  <button
+                    key={l}
+                    onClick={() => setLocale(l as Locale)}
+                    className={`rounded-xl border px-3 py-2 text-sm ${
+                      locale === l
+                        ? "border-primary bg-primary-soft text-primary"
+                        : "border-border text-text-muted"
+                    }`}
+                  >
+                    {localeNames[l as Locale]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-6 border-t border-border pt-6">
+              <p className="mb-3 text-xs font-medium uppercase tracking-wider text-text-soft">
+                {t.nav.theme}
+              </p>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex w-full items-center gap-2 rounded-xl border border-border px-3 py-3 text-sm text-text-muted transition hover:text-text"
+              >
+                <ThemeIcon size={16} />
+                {themeLabel}
+              </button>
             </div>
             <div className="mt-8 flex flex-col gap-2">
               <Link href="/login" className="rounded-full border border-border px-4 py-2.5 text-center text-sm font-medium">

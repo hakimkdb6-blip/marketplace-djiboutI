@@ -1,4 +1,5 @@
 import type { Locale } from "@/types";
+import { cartTranslations } from "./cart-translations";
 
 export type Dictionary = typeof fr;
 
@@ -18,7 +19,8 @@ export const fr = {
     theme: "Thème",
     themeDark: "Activer le mode sombre",
     themeLight: "Activer le mode clair",
-    notifications: "Notifications",
+    notifications: "Notifications",
+    cart: cartTranslations.fr.navCart,
   },
   hero: {
     eyebrow: "Marketplace mode à Djibouti",
@@ -792,6 +794,8 @@ export const fr = {
       },
     },
   },
+  cart: cartTranslations.fr.cart,
+  checkout: cartTranslations.fr.checkout,
 };
 
 export const en: Dictionary = {
@@ -810,7 +814,8 @@ export const en: Dictionary = {
     theme: "Theme",
     themeDark: "Switch to dark mode",
     themeLight: "Switch to light mode",
-    notifications: "Notifications",
+    notifications: "Notifications",
+    cart: cartTranslations.en.navCart,
   },
   hero: {
     eyebrow: "Fashion marketplace in Djibouti",
@@ -1581,12 +1586,14 @@ export const en: Dictionary = {
       },
     },
   },
+  cart: cartTranslations.en.cart,
+  checkout: cartTranslations.en.checkout,
 };
 
 
 export const ar: Dictionary = {
   ...en,
-  nav: { ...en.nav, home: "الرئيسية", marketplace: "السوق", sell: "بيع", exchange: "تبادل", login: "تسجيل الدخول", register: "إنشاء حساب", searchPlaceholder: "ابحث عن منتج، علامة تجارية، مقاس...", categories: "الفئات", language: "اللغة", menu: "القائمة", theme: "المظهر", themeDark: "تفعيل الوضع الداكن", themeLight: "تفعيل الوضع الفاتح", notifications: "الإشعارات" },
+  nav: { ...en.nav, home: "الرئيسية", marketplace: "السوق", sell: "بيع", exchange: "تبادل", login: "تسجيل الدخول", register: "إنشاء حساب", searchPlaceholder: "ابحث عن منتج، علامة تجارية، مقاس...", categories: "الفئات", language: "اللغة", menu: "القائمة", theme: "المظهر", themeDark: "تفعيل الوضع الداكن", themeLight: "تفعيل الوضع الفاتح", notifications: "الإشعارات", cart: cartTranslations.ar.navCart },
   exchange: { ...en.exchange, status: { ...en.exchange.status, completed: "مكتمل" } },
   auth: {
     shared: { email: "البريد الإلكتروني", emailPlaceholder: "you@email.com", password: "كلمة المرور", passwordPlaceholder: "أدخل كلمة المرور", showPassword: "إظهار كلمة المرور", hidePassword: "إخفاء كلمة المرور", required: "مطلوب", or: "أو", prototypeNote: "نموذج أولي: لا توجد مصادقة حقيقية، ولا جلسة، ولا تخزين لكلمة المرور." },
@@ -1838,11 +1845,13 @@ export const ar: Dictionary = {
     reports: { title: "???????? ?????????", subtitle: "????? ???????? ???????? ?????????? ???????? (?????? ????? ??????).", filters: { type: "?????", status: "??????", allTypes: "?? ???????", allStatuses: "?? ???????" }, columns: { reporter: "???????", target: "?????", type: "?????", status: "??????", date: "???????", actions: "?????????" }, type: { FRAUD: "??????", FAKE_PRODUCT: "???? ????", INAPPROPRIATE_CONTENT: "????? ??? ????", USER_BEHAVIOR: "???? ??????", ORDER_PROBLEM: "????? ???", EXCHANGE_PROBLEM: "????? ??????", OTHER: "????" }, status: { OPEN: "?????", UNDER_REVIEW: "??? ????????", RESOLVED: "?? ????", REJECTED: "?????" }, detailsTitle: "?????? ??????", description: "?????", changeStatus: "????? ??????", internalNote: "?????? ????? ??????", saveNote: "??? ????????", updated: "?? ????? ?????? (?????? ?????).", noRealResolution: "?? ??? ????? ?? ?? ???? ????? ?? ??????? ????? ?? ??????? ??????." },
     settings: { title: "??????? ???????", subtitle: "??????? ????? ?????? ???.", profile: "??? ??????? (????)", name: "?????", email: "?????? ??????????", role: "?????", language: "??? ???????", notifications: "??????? ????????? (????)", emailNotif: "??????? ?????? ??????????", reportNotif: "?????? ?????", approvalNotif: "??????? ?????", display: "??????? ?????", compactMode: "????? ???????", saved: "?? ??? ????????? (?????? ?????).", noRealSecurity: "?? ??? ????? ?? ??????? ???? ?? ???? ?? ???? ????? ?????? ???." },
   },
+  cart: cartTranslations.ar.cart,
+  checkout: cartTranslations.ar.checkout,
 };
 
 export const so: Dictionary = {
   ...en,
-  nav: { ...en.nav, home: "Hoyga", marketplace: "Suuqa", sell: "Iibi", exchange: "Isweydaarsi", login: "Soo gal", register: "Isdiiwaangeli", searchPlaceholder: "Raadi alaab, calaamad, cabbir...", categories: "Qaybaha", language: "Luuqad", menu: "Menu", theme: "Muuqaal", themeDark: "Daar qaabka madow", themeLight: "Daar qaabka iftiinka", notifications: "Ogeysiisyada" },
+  nav: { ...en.nav, home: "Hoyga", marketplace: "Suuqa", sell: "Iibi", exchange: "Isweydaarsi", login: "Soo gal", register: "Isdiiwaangeli", searchPlaceholder: "Raadi alaab, calaamad, cabbir...", categories: "Qaybaha", language: "Luuqad", menu: "Menu", theme: "Muuqaal", themeDark: "Daar qaabka madow", themeLight: "Daar qaabka iftiinka", notifications: "Ogeysiisyada", cart: cartTranslations.so.navCart },
   exchange: { ...en.exchange, status: { ...en.exchange.status, completed: "La dhammaystiray" } },
   dashboard: {
     nav: { overview: "Guudmar", products: "Alaabtayda", exchanges: "Isweydaarsigayga", orders: "Dalabyadayda", deliveries: "Gaarsiintayda", sellerDeliveries: "Gaarsiinta iibiye", messages: "Fariimaha", notifications: "Ogeysiisyada", reviews: "Faallooyinka", favorites: "Kuwa la jeclaystay", profile: "Profile-kayga", settings: "Dejinta", logout: "Ka bax", backToSite: "Ku noqo bogga" },
@@ -2094,6 +2103,8 @@ export const so: Dictionary = {
     reports: { title: "Warbixinada & khilaafaadka", subtitle: "Maamul warbixinada xaalado iyo qoraallo gudaha ah (simulation frontend).", filters: { type: "Nooc", status: "Xaalad", allTypes: "Dhammaan noocyada", allStatuses: "Dhammaan xaaladaha" }, columns: { reporter: "Waxaa soo wariyay", target: "Bartilmaameed", type: "Nooc", status: "Xaalad", date: "Taariikh", actions: "Ficillo" }, type: { FRAUD: "Khiyaamo", FAKE_PRODUCT: "Alaab been abuur", INAPPROPRIATE_CONTENT: "Wax aan habboonayn", USER_BEHAVIOR: "Dhaqan isticmaale", ORDER_PROBLEM: "Dhibaato dalab", EXCHANGE_PROBLEM: "Dhibaato isweydaarsi", OTHER: "Kale" }, status: { OPEN: "Furan", UNDER_REVIEW: "La eegayo", RESOLVED: "La xalliyay", REJECTED: "La diiday" }, detailsTitle: "Faahfaahinta warbixinta", description: "Sharaxaad", changeStatus: "Beddel xaaladda", internalNote: "Qoraal dhexdhexaadin gudaha ah", saveNote: "Kaydi qoraalka", updated: "Warbixinta waa la cusboonaysiiyay (simulation maxalli ah).", noRealResolution: "Xallin khilaaf dhab ah, soo celin lacag ama ficil dibadeed lama fulinayo." },
     settings: { title: "Dejinta admin", subtitle: "Dejinta interface la sawiray kaliya.", profile: "Profile admin (mock)", name: "Magac", email: "Email", role: "Doorka", language: "Luuqadda interface", notifications: "Dookhyada ogeysiiska (mock)", emailNotif: "Ogeysiisyada email", reportNotif: "Warbixino cusub", approvalNotif: "Ansixin sugaya", display: "Dookhyada muuqaalka", compactMode: "Hab cufan", saved: "Dejinta waa la kaydiyay (simulation maxalli ah).", noRealSecurity: "Halkan laguma maamulo dejin madal, amni ama gelitaan admin oo dhab ah." },
   },
+  cart: cartTranslations.so.cart,
+  checkout: cartTranslations.so.checkout,
 };
 
 export const dictionaries: Record<Locale, Dictionary> = {

@@ -2,16 +2,33 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Heart } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Heart, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types";
 import { useI18n } from "@/lib/i18n";
 import { formatDJF } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
+import { useCart } from "@/components/cart/CartContext";
+import type { CartErrorCode } from "@/lib/cart/rules";
 
 export function ProductCard({ product }: { product: Product }) {
   const { locale, t } = useI18n();
+  const { addItem } = useCart();
   const [isFavorite, setIsFavorite] = useState(false);
+  const [feedback, setFeedback] = useState<
+    { ok: true } | { ok: false; error: CartErrorCode } | null
+  >(null);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  function handleAddToCart() {
+    const result = addItem(product, 1);
+    setFeedback(result);
+  }
 
   const listingLabel = {
     sale: t.product.sale,
@@ -110,6 +127,47 @@ export function ProductCard({ product }: { product: Product }) {
           >
             {t.home.seeDetails}
           </Link>
+        </div>
+
+        <div className="relative z-20 mt-3">
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-full border border-border bg-surface-alt px-3 text-xs font-medium text-text transition hover:border-primary/40 hover:bg-primary hover:text-white"
+          >
+            {feedback?.ok ? (
+              <>
+                <Check size={14} aria-hidden="true" />
+                {t.cart.added}
+              </>
+            ) : (
+              <>
+                <ShoppingCart size={14} aria-hidden="true" />
+                {t.cart.addToCart}
+              </>
+            )}
+          </button>
+
+          {feedback && (
+            <div
+              role={feedback.ok ? "status" : "alert"}
+              className={`mt-2 flex items-center justify-between gap-2 text-[11px] leading-4 ${
+                feedback.ok ? "text-primary font-medium" : "text-danger"
+              }`}
+            >
+              <span>
+                {feedback.ok ? t.cart.added : t.cart.errors[feedback.error]}
+              </span>
+              {feedback.ok && (
+                <Link
+                  href="/cart"
+                  className="shrink-0 font-semibold underline underline-offset-2"
+                >
+                  {t.cart.viewCart}
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </article>

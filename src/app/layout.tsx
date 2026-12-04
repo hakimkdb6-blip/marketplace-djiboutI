@@ -7,6 +7,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { NotificationsProvider } from "@/components/dashboard/notifications/NotificationsContext";
 import { ReviewsProvider } from "@/components/dashboard/reviews/ReviewsContext";
+import { OrdersProvider } from "@/components/dashboard/orders/OrdersContext";
+import { CartProvider } from "@/components/cart/CartContext";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -61,13 +63,17 @@ export default function RootLayout({
         <ThemeProvider>
           <LocaleProvider>
             <NotificationsProvider>
-              <ReviewsProvider>
-                                    <div className="flex min-h-screen flex-col">
+              <CartProvider>
+                <OrdersProvider>
+                  <ReviewsProvider>
+                    <div className="flex min-h-screen flex-col">
                       <Header />
                       <div className="flex-1">{children}</div>
                       <Footer />
                     </div>
-              </ReviewsProvider>
+                  </ReviewsProvider>
+                </OrdersProvider>
+              </CartProvider>
             </NotificationsProvider>
           </LocaleProvider>
         </ThemeProvider>

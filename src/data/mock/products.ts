@@ -206,6 +206,7 @@ export const products: Product[] = [
     },
     priceDJF: 6500,
     condition: "new",
+    stock: 3,
     size: "Unique",
     categoryId: "c6",
     listingType: "sale",

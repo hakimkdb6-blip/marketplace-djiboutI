@@ -9,9 +9,11 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n";
 import { formatDate, formatDJF } from "@/lib/format";
-import { categories, currentUser, orders as initialOrders, users } from "@/data/mock";
+import { categories, currentUser, users, getDeliveryByOrderId } from "@/data/mock";
 import { DashboardConfirmDialog } from "@/components/dashboard/DashboardConfirmDialog";
+import { useOrders } from "@/components/dashboard/orders/OrdersContext";
 import { useReviews } from "@/components/dashboard/reviews/ReviewsContext";
+import { deliveryStatusTone } from "@/lib/delivery";
 import type { Order, OrderStatus } from "@/types";
 
 type ActionType = "cancel" | "confirm" | "processing" | "ship" | "deliver";
@@ -79,7 +81,7 @@ function nextStatus(action: ActionType): OrderStatus {
 export default function DashboardOrderDetailPage() {
   const params = useParams<{ id: string }>();
   const { t, locale } = useI18n();
-  const [orders, setOrders] = useState<Order[]>(() => initialOrders.map((o) => ({ ...o, items: o.items.map((i) => ({ ...i })) })));
+  const { orders, updateOrder } = useOrders();
   const [pendingAction, setPendingAction] = useState<ActionType | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const { hasUserReviewedOrder } = useReviews();
@@ -89,11 +91,20 @@ export default function DashboardOrderDetailPage() {
   const buyer = order ? getUser(order.buyerId) : undefined;
   const seller = order ? getUser(order.sellerId) : undefined;
   const role = order ? (order.buyerId === currentUser.id ? "buyer" : order.sellerId === currentUser.id ? "seller" : null) : null;
+  const delivery = order ? getDeliveryByOrderId(order.id) : undefined;
 
   function confirmAction() {
     if (!order || !pendingAction) return;
     const status = nextStatus(pendingAction);
-    setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status, updatedAt: new Date().toISOString(), paymentStatus: pendingAction === "cancel" && o.paymentStatus === "PAID" ? "REFUNDED" : o.paymentStatus } : o)));
+    updateOrder(order.id, (o) => ({
+      ...o,
+      status,
+      updatedAt: new Date().toISOString(),
+      paymentStatus:
+        pendingAction === "cancel" && o.paymentStatus === "PAID"
+          ? "REFUNDED"
+          : o.paymentStatus,
+    }));
     setPendingAction(null);
     setMessage(t.dashboard.orders.actions.updated);
     window.setTimeout(() => setMessage(null), 2500);
@@ -297,12 +308,24 @@ export default function DashboardOrderDetailPage() {
             <h2 className="flex items-center gap-2 text-lg font-semibold text-text"><Truck size={18} aria-hidden="true" />{t.dashboard.orders.detail.deliveryInfo}</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.deliveryMethod}</dt><dd className="text-right text-text">{deliveryMethodLabel}</dd></div>
+              {delivery && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.deliveries.detail.currentStatus}</dt><dd><Badge tone={deliveryStatusTone(delivery.status)}>{t.dashboard.deliveries.status[delivery.status]}</Badge></dd></div>}
+              <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.deliveryFee}</dt><dd className="text-right text-text">{formatDJF(order.deliveryFeeDJF)}</dd></div>
               {order.deliveryAddress && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.deliveryAddress}</dt><dd className="text-right text-text">{order.deliveryAddress}</dd></div>}
               {order.handoffLocation && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.handoffLocation}</dt><dd className="text-right text-text">{order.handoffLocation}</dd></div>}
               {order.courierName && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.courier}</dt><dd className="text-right text-text">{order.courierName}</dd></div>}
-              {order.trackingReference && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.trackingRef}</dt><dd className="text-right text-text">{order.trackingReference}</dd></div>}
-              {order.estimatedDeliveryDate && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.estimatedDelivery}</dt><dd className="text-right text-text">{formatDate(order.estimatedDeliveryDate, locale)}</dd></div>}
+              {(delivery?.trackingNumber || order.trackingReference) && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.trackingRef}</dt><dd className="text-right text-text">{delivery?.trackingNumber ?? order.trackingReference}</dd></div>}
+              {(delivery?.estimatedDeliveryDate || order.estimatedDeliveryDate) && <div className="flex justify-between gap-3"><dt className="text-text-muted">{t.dashboard.orders.detail.estimatedDelivery}</dt><dd className="text-right text-text">{formatDate(delivery?.estimatedDeliveryDate ?? order.estimatedDeliveryDate!, locale)}</dd></div>}
             </dl>
+            {delivery && (
+              <div className="mt-4">
+                <Link href={`/dashboard/deliveries/${delivery.id}`} className="inline-flex w-full">
+                  <Button variant="secondary" className="w-full justify-center">
+                    <Truck size={16} aria-hidden="true" />
+                    {t.dashboard.orders.detail.trackDelivery}
+                  </Button>
+                </Link>
+              </div>
+            )}
           </section>
 
           <section className="rounded-2xl border border-border bg-surface p-5">
