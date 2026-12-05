@@ -16,12 +16,20 @@ export async function generateMetadata({
   const product = getProductById(productId);
 
   if (!product) {
-    return { title: "Exchange — Souq Djibouti" };
+    return { title: "Echange introuvable", robots: { index: false, follow: false } };
   }
 
+  const title = `Echange - ${product.title.fr}`;
+  const description = product.description.fr;
+  const url = `/exchange/${product.id}`;
+  const images = product.images[0] ? [{ url: product.images[0], alt: product.title.fr }] : undefined;
+
   return {
-    title: `Exchange — ${product.title.fr} — Souq Djibouti`,
-    description: product.description.fr,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", images },
+    twitter: { card: "summary_large_image", title, description, images: product.images[0] ? [product.images[0]] : undefined },
   };
 }
 

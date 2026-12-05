@@ -204,6 +204,30 @@ export interface PaymentDetails {
   cvv?: string;
 }
 
+export type DiscountType = "PERCENTAGE" | "FIXED";
+
+export interface Coupon {
+  id: string;
+  code: string;
+  discountType: DiscountType;
+  discountValue: number;
+  minPurchaseDJF: number;
+  maxDiscountDJF?: number;
+  startDate: string;
+  endDate: string;
+  usageLimit: number;
+  usedCount: number;
+  active: boolean;
+}
+
+export interface AppliedCoupon {
+  id: string;
+  code: string;
+  discountType: DiscountType;
+  discountValue: number;
+  discountAmountDJF: number;
+}
+
 export interface CheckoutReceipt {
   id: string;
   orderIds: string[];
@@ -212,6 +236,8 @@ export interface CheckoutReceipt {
   paymentMethod: PaymentMethod;
   paymentStatus: OrderPaymentStatus;
   subtotalDJF: number;
+  discountDJF: number;
+  couponCode?: string;
   shippingFeeDJF: number;
   totalDJF: number;
   createdAt: string;
@@ -227,6 +253,8 @@ export interface Order {
   paymentStatus: OrderPaymentStatus;
   paymentMethod: string;
   subtotalDJF: number;
+  discountDJF?: number;
+  couponCode?: string;
   deliveryFeeDJF: number;
   totalDJF: number;
   deliveryMethod: OrderDeliveryMethod;

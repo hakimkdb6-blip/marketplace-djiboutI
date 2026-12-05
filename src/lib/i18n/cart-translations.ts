@@ -34,7 +34,24 @@ export const cartTranslations = {
       stockLimit: "Stock disponible : {count}",
       decreaseQty: "Diminuer la quantité",
       increaseQty: "Augmenter la quantité",
-      errors: {
+            coupon: {
+        title: "Code promo",
+        placeholder: "Entrez un code promo",
+        apply: "Appliquer",
+        remove: "Retirer le coupon",
+        discount: "Réduction",
+        applied: "Coupon {code} appliqué.",
+        removed: "Coupon retiré.",
+        errors: {
+          invalid: "Code promo invalide.",
+          inactive: "Ce code promo est désactivé.",
+          expired: "Ce code promo a expiré.",
+          not_started: "Ce code promo n'est pas encore actif.",
+          usage_limit: "Ce code promo a atteint sa limite d'utilisation.",
+          min_purchase: "Le montant minimum d'achat n'est pas atteint pour ce code.",
+        },
+      },
+errors: {
         exchange_only:
           "Cet article est uniquement disponible en échange et ne peut pas être ajouté au panier.",
         own_product: "Vous ne pouvez pas acheter votre propre article.",
@@ -205,7 +222,24 @@ export const cartTranslations = {
       stockLimit: "Available stock: {count}",
       decreaseQty: "Decrease quantity",
       increaseQty: "Increase quantity",
-      errors: {
+            coupon: {
+        title: "Promo code",
+        placeholder: "Enter a promo code",
+        apply: "Apply",
+        remove: "Remove coupon",
+        discount: "Discount",
+        applied: "Coupon {code} applied.",
+        removed: "Coupon removed.",
+        errors: {
+          invalid: "Invalid promo code.",
+          inactive: "This promo code is inactive.",
+          expired: "This promo code has expired.",
+          not_started: "This promo code is not active yet.",
+          usage_limit: "This promo code has reached its usage limit.",
+          min_purchase: "The minimum purchase amount for this code has not been reached.",
+        },
+      },
+errors: {
         exchange_only:
           "This item is exchange-only and cannot be added to the shopping cart.",
         own_product: "You cannot purchase your own product.",
@@ -373,7 +407,24 @@ export const cartTranslations = {
       stockLimit: "المخزون المتاح: {count}",
       decreaseQty: "تقليل الكمية",
       increaseQty: "زيادة الكمية",
-      errors: {
+            coupon: {
+        title: "رمز الخصم",
+        placeholder: "أدخل رمز الخصم",
+        apply: "تطبيق",
+        remove: "إزالة القسيمة",
+        discount: "الخصم",
+        applied: "تم تطبيق القسيمة {code}.",
+        removed: "تمت إزالة القسيمة.",
+        errors: {
+          invalid: "رمز خصم غير صالح.",
+          inactive: "رمز الخصم هذا غير مفعّل.",
+          expired: "انتهت صلاحية رمز الخصم هذا.",
+          not_started: "رمز الخصم هذا غير نشط بعد.",
+          usage_limit: "بلغ رمز الخصم هذا حد الاستخدام.",
+          min_purchase: "لم يتم الوصول إلى الحد الأدنى للشراء لهذا الرمز.",
+        },
+      },
+errors: {
         exchange_only: "هذا المنتج متاح للتبادل فقط ولا يمكن إضافته إلى السلة.",
         own_product: "لا يمكنك شراء منتجك الخاص.",
         out_of_stock: "الكمية المطلوبة تتجاوز المخزون المتاح.",
@@ -535,7 +586,24 @@ export const cartTranslations = {
       stockLimit: "Kaydka diyaarka ah: {count}",
       decreaseQty: "Yaree tirada",
       increaseQty: "Kordhi tirada",
-      errors: {
+            coupon: {
+        title: "Koodhka qiimo dhimista",
+        placeholder: "Geli koodhka qiimo dhimista",
+        apply: "Codso",
+        remove: "Ka saar koodhka",
+        discount: "Qiimo dhimis",
+        applied: "Koodhka {code} waa la codsaday.",
+        removed: "Koodhka waa la saaray.",
+        errors: {
+          invalid: "Koodhka qiimo dhimista ma saxna.",
+          inactive: "Koodhkan qiimo dhimista ma shaqaynayo.",
+          expired: "Koodhkan qiimo dhimista wuu dhacay.",
+          not_started: "Koodhkan qiimo dhimista weli ma shaqaynin.",
+          usage_limit: "Koodhkan qiimo dhimista wuxuu gaadhay xadka isticmaalka.",
+          min_purchase: "Lacagta ugu yar ee iibsiga koodhkan lama gaadhin.",
+        },
+      },
+errors: {
         exchange_only:
           "Alaabtan waxaa loogu talagalay isweydaarsi kaliya lagumana dari karo gaadhiga.",
         own_product: "Ma iibsan kartid alaabtaada.",

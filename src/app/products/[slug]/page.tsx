@@ -21,12 +21,20 @@ export async function generateMetadata({
   const product = getProductBySlug(slug);
 
   if (!product) {
-    return { title: "Produit introuvable — Souq Djibouti" };
+    return { title: "Produit introuvable", robots: { index: false, follow: false } };
   }
 
+  const title = product.title.fr;
+  const description = product.description.fr;
+  const url = `/products/${product.slug}`;
+  const images = product.images[0] ? [{ url: product.images[0], alt: title }] : undefined;
+
   return {
-    title: `${product.title.fr} — Souq Djibouti`,
-    description: product.description.fr,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", images },
+    twitter: { card: "summary_large_image", title, description, images: product.images[0] ? [product.images[0]] : undefined },
   };
 }
 

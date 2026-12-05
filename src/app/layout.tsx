@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { LocaleProvider } from "@/lib/i18n";
@@ -9,6 +9,7 @@ import { NotificationsProvider } from "@/components/dashboard/notifications/Noti
 import { ReviewsProvider } from "@/components/dashboard/reviews/ReviewsContext";
 import { OrdersProvider } from "@/components/dashboard/orders/OrdersContext";
 import { CartProvider } from "@/components/cart/CartContext";
+import { defaultDescription, siteName, siteUrl } from "@/lib/seo";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -23,9 +24,34 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Souq Djibouti — Marketplace mode",
-  description:
-    "Achetez, vendez et échangez des vêtements et accessoires à Djibouti. Marketplace moderne en DJF.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${siteName} | Marketplace mode a Djibouti`,
+    template: `%s | ${siteName}`,
+  },
+  description: defaultDescription,
+  applicationName: siteName,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName,
+    title: `${siteName} | Marketplace mode a Djibouti`,
+    description: defaultDescription,
+    url: "/",
+    locale: "fr_FR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteName} | Marketplace mode a Djibouti`,
+    description: defaultDescription,
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
 };
 
 const themeScript = `

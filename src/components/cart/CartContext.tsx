@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { getProductById } from "@/data/mock";
+import { coupons } from "@/data/mock/coupons";
 import {
   cartItemFromProduct,
   productsSubtotal,
@@ -17,25 +18,41 @@ import {
   validateAdd,
   type CartErrorCode,
 } from "@/lib/cart/rules";
-import type { CartItem, CheckoutReceipt, Product } from "@/types";
+import {
+  calculateDiscountAmount,
+  toAppliedCoupon,
+  validateCoupon,
+  type CouponErrorCode,
+} from "@/lib/cart/coupons";
+import type { AppliedCoupon, CartItem, CheckoutReceipt, Product } from "@/types";
 
 const CART_STORAGE_KEY = "souq-cart-v1";
 const RECEIPT_STORAGE_KEY = "souq-last-receipt-v1";
+const COUPON_STORAGE_KEY = "souq-cart-coupon-v1";
 
 export type CartActionResult =
   | { ok: true }
   | { ok: false; error: CartErrorCode };
 
+export type CouponActionResult =
+  | { ok: true }
+  | { ok: false; error: CouponErrorCode };
+
 interface CartContextValue {
   items: CartItem[];
   totalQuantity: number;
   subtotalDJF: number;
+  discountDJF: number;
+  totalAfterDiscountDJF: number;
+  appliedCoupon: AppliedCoupon | null;
   hydrated: boolean;
   lastReceipt: CheckoutReceipt | null;
   addItem: (product: Product, quantity?: number) => CartActionResult;
   updateQuantity: (productId: string, quantity: number) => CartActionResult;
   removeItem: (productId: string) => void;
   clearCart: () => void;
+  applyCoupon: (code: string) => CouponActionResult;
+  removeCoupon: () => void;
   setLastReceipt: (receipt: CheckoutReceipt | null) => void;
 }
 
@@ -65,13 +82,27 @@ function readStoredReceipt(): CheckoutReceipt | null {
   }
 }
 
+function readStoredCouponCode(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(COUPON_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { code?: unknown };
+    return typeof parsed.code === "string" && parsed.code.trim() ? parsed.code : null;
+  } catch {
+    return null;
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
   const [lastReceipt, setLastReceiptState] = useState<CheckoutReceipt | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     setItems(readStoredCart());
+    setAppliedCouponCode(readStoredCouponCode());
     setLastReceiptState(readStoredReceipt());
     setHydrated(true);
   }, []);
@@ -82,6 +113,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // Ignore storage quota errors in frontend-only mode.
+    }
+  }, []);
+
+  const persistCouponCode = useCallback((code: string | null) => {
+    if (typeof window === "undefined") return;
+    try {
+      if (code) {
+        window.localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify({ code }));
+      } else {
+        window.localStorage.removeItem(COUPON_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors.
     }
   }, []);
 
@@ -149,32 +193,83 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => {
     setItems([]);
+    setAppliedCouponCode(null);
     persistItems([]);
-  }, [persistItems]);
+    persistCouponCode(null);
+  }, [persistItems, persistCouponCode]);
+
+  const applyCoupon = useCallback(
+    (code: string): CouponActionResult => {
+      const subtotalDJF = productsSubtotal(items);
+      const result = validateCoupon(code, subtotalDJF, coupons);
+      if (!result.ok) return result;
+      const normalized = result.coupon.code.trim().toUpperCase();
+      setAppliedCouponCode(normalized);
+      persistCouponCode(normalized);
+      return { ok: true };
+    },
+    [items, persistCouponCode],
+  );
+
+  const removeCoupon = useCallback(() => {
+    setAppliedCouponCode(null);
+    persistCouponCode(null);
+  }, [persistCouponCode]);
+
+  useEffect(() => {
+    if (!hydrated || !appliedCouponCode) return;
+    const subtotalDJF = productsSubtotal(items);
+    const result = validateCoupon(appliedCouponCode, subtotalDJF, coupons);
+    if (!result.ok) {
+      setAppliedCouponCode(null);
+      persistCouponCode(null);
+    }
+  }, [hydrated, appliedCouponCode, items, persistCouponCode]);
 
   const value = useMemo<CartContextValue>(() => {
     const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
     const subtotalDJF = productsSubtotal(items);
+
+    let appliedCoupon: AppliedCoupon | null = null;
+    let discountDJF = 0;
+    if (appliedCouponCode) {
+      const result = validateCoupon(appliedCouponCode, subtotalDJF, coupons);
+      if (result.ok) {
+        discountDJF = calculateDiscountAmount(result.coupon, subtotalDJF);
+        appliedCoupon = toAppliedCoupon(result.coupon, discountDJF);
+      }
+    }
+
+    const totalAfterDiscountDJF = Math.max(0, subtotalDJF - discountDJF);
+
     return {
       items,
       totalQuantity,
       subtotalDJF,
+      discountDJF,
+      totalAfterDiscountDJF,
+      appliedCoupon,
       hydrated,
       lastReceipt,
       addItem,
       updateQuantity,
       removeItem,
       clearCart,
+      applyCoupon,
+      removeCoupon,
       setLastReceipt,
     };
   }, [
     items,
+    appliedCouponCode,
     hydrated,
     lastReceipt,
     addItem,
     updateQuantity,
     removeItem,
     clearCart,
+    applyCoupon,
+    removeCoupon,
     setLastReceipt,
   ]);
 

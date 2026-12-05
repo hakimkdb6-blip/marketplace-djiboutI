@@ -1,0 +1,42 @@
+﻿import type { Coupon } from "@/types";
+
+export const coupons: Coupon[] = [
+  {
+    id: "cpn-1",
+    code: "SOUQ10",
+    discountType: "PERCENTAGE",
+    discountValue: 10,
+    minPurchaseDJF: 5000,
+    maxDiscountDJF: 5000,
+    startDate: "2026-01-01T00:00:00Z",
+    endDate: "2027-12-31T23:59:59Z",
+    usageLimit: 100,
+    usedCount: 12,
+    active: true,
+  },
+  {
+    id: "cpn-2",
+    code: "WELCOME500",
+    discountType: "FIXED",
+    discountValue: 500,
+    minPurchaseDJF: 2000,
+    startDate: "2026-01-01T00:00:00Z",
+    endDate: "2027-12-31T23:59:59Z",
+    usageLimit: 200,
+    usedCount: 34,
+    active: true,
+  },
+  {
+    id: "cpn-3",
+    code: "DJIBOUTI15",
+    discountType: "PERCENTAGE",
+    discountValue: 15,
+    minPurchaseDJF: 10000,
+    maxDiscountDJF: 8000,
+    startDate: "2026-01-01T00:00:00Z",
+    endDate: "2027-12-31T23:59:59Z",
+    usageLimit: 50,
+    usedCount: 8,
+    active: true,
+  },
+];

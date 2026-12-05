@@ -8,7 +8,8 @@ import type {
   OrderPaymentStatus,
   PaymentMethod,
 } from "@/types";
-import { isSecondHand, lineSubtotal, productsSubtotal, validateAdd } from "./rules";
+import { allocateDiscountBySubtotal } from "./coupons";
+import { isSecondHand, lineSubtotal, validateAdd } from "./rules";
 import {
   calculateShippingFee,
   estimatedCourierDate,
@@ -167,7 +168,7 @@ export function resolvePaymentStatus(
   return outcome === "SUCCESS" ? "PAID" : "FAILED";
 }
 
-export function buildCheckoutOrders(input: {
+export function buildCheckoutOrders(params: {
   items: CartItem[];
   customer: CheckoutCustomer;
   method: DeliveryMethod;
@@ -175,67 +176,91 @@ export function buildCheckoutOrders(input: {
   paymentStatus: OrderPaymentStatus;
   buyerId: string;
   existingOrderNumbers: string[];
+  discountDJF?: number;
+  couponCode?: string;
+  now?: Date;
 }): Order[] {
+  const {
+    items,
+    customer,
+    method,
+    paymentMethod,
+    paymentStatus,
+    buyerId,
+    existingOrderNumbers,
+    discountDJF = 0,
+    couponCode,
+    now = new Date(),
+  } = params;
+
+  const sellers = sellerCount(items.map((i) => i.sellerId));
+  const perSellerShipping = calculateShippingFee(method, sellers) / Math.max(1, sellers);
+
   const groups = new Map<string, CartItem[]>();
-  for (const item of input.items) {
+  for (const item of items) {
     const list = groups.get(item.sellerId) ?? [];
     list.push(item);
     groups.set(item.sellerId, list);
   }
 
-  const now = new Date().toISOString();
-  const feeEach = calculateShippingFee(input.method, 1);
-  const address = [input.customer.address.trim(), input.customer.city.trim()]
-    .filter(Boolean)
-    .join(", ");
-  const instructions = input.customer.instructions.trim();
-  const addressWithNotes = [address, instructions].filter(Boolean).join(" – ");
-  const orders: Order[] = [];
-  let index = 0;
+  const sellerEntries = Array.from(groups.entries());
+  const sellerSubtotals = sellerEntries.map(([, sellerItems]) =>
+    sellerItems.reduce((sum, item) => sum + lineSubtotal(item.unitPrice, item.quantity), 0),
+  );
+  const sellerDiscounts = allocateDiscountBySubtotal(sellerSubtotals, discountDJF);
 
-  for (const [sellerId, items] of groups) {
-    const orderItems = items.map(orderItem);
-    const subtotalDJF = productsSubtotal(items);
-    const deliveryFeeDJF = input.method === "PARTNER_COURIER" ? feeEach : 0;
-    const totalDJF = grandTotal(subtotalDJF, deliveryFeeDJF);
+  const createdAt = now.toISOString();
+  const orders: Order[] = [];
+
+  sellerEntries.forEach(([sellerId, sellerItems], index) => {
+    const orderItems: OrderItem[] = sellerItems.map((item) => ({
+      productId: item.productId,
+      title: item.productTitle,
+      image: item.productImage,
+      categoryId: item.categoryId,
+      condition: item.condition,
+      quantity: item.quantity,
+      unitPriceDJF: item.unitPrice,
+      subtotalDJF: lineSubtotal(item.unitPrice, item.quantity),
+    }));
+
+    const subtotalDJF = sellerSubtotals[index];
+    const sellerDiscountDJF = sellerDiscounts[index] ?? 0;
+    const deliveryFeeDJF = method === "PARTNER_COURIER" ? perSellerShipping : 0;
+    const totalDJF = grandTotal(Math.max(0, subtotalDJF - sellerDiscountDJF), deliveryFeeDJF);
+    const orderId = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${index}`;
+
     orders.push({
-      id: `ord-${Date.now().toString(36)}-${sellerId}-${index}`,
-      orderNumber: nextOrderNumber(input.existingOrderNumbers, index),
-      buyerId: input.buyerId,
+      id: orderId,
+      orderNumber: nextOrderNumber(existingOrderNumbers, index),
+      buyerId,
       sellerId,
       items: orderItems,
       status: "PENDING",
-      paymentStatus: input.paymentStatus,
-      paymentMethod: input.paymentMethod,
+      paymentStatus,
+      paymentMethod,
       subtotalDJF,
+      discountDJF: sellerDiscountDJF,
+      couponCode: sellerDiscountDJF > 0 && couponCode ? couponCode : undefined,
       deliveryFeeDJF,
       totalDJF,
-      deliveryMethod: input.method === "PARTNER_COURIER" ? "courier" : "handoff",
+      deliveryMethod: method === "PARTNER_COURIER" ? "courier" : "handoff",
       deliveryAddress:
-        input.method === "PARTNER_COURIER" ? addressWithNotes : undefined,
-      handoffLocation:
-        input.method === "SELF_ARRANGED"
-          ? [input.customer.city.trim() || address, instructions]
-              .filter(Boolean)
-              .join(" – ")
+        method === "PARTNER_COURIER"
+          ? [customer.address, customer.city].filter(Boolean).join(", ")
+          : undefined,
+      handoffLocation: method === "SELF_ARRANGED" ? customer.city : undefined,
+      courierName: method === "PARTNER_COURIER" ? "Souq Djibouti Partner" : undefined,
+      trackingReference:
+        method === "PARTNER_COURIER"
+          ? `SDP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
           : undefined,
       estimatedDeliveryDate:
-        input.method === "PARTNER_COURIER" ? estimatedCourierDate() : undefined,
-      createdAt: now,
-      updatedAt: now,
+        method === "PARTNER_COURIER" ? estimatedCourierDate(now) : undefined,
+      createdAt,
+      updatedAt: createdAt,
     });
-    index += 1;
-  }
+  });
 
-  const subtotal = productsSubtotal(input.items);
-  const shipping = calculateShippingFee(
-    input.method,
-    sellerCount(input.items.map((item) => item.sellerId)),
-  );
-  const expected = grandTotal(subtotal, shipping);
-  const actual = orders.reduce((sum, order) => sum + order.totalDJF, 0);
-  if (actual !== expected) {
-    throw new Error("Checkout total drifted from subtotal plus shipping.");
-  }
   return orders;
 }

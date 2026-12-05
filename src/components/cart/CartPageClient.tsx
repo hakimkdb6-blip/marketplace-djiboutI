@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -34,19 +34,28 @@ export function CartPageClient() {
     items,
     totalQuantity,
     subtotalDJF,
+    discountDJF,
+    totalAfterDiscountDJF,
+    appliedCoupon,
     hydrated,
     updateQuantity,
     removeItem,
     clearCart,
+    applyCoupon,
+    removeCoupon,
   } = useCart();
 
   const [confirmClear, setConfirmClear] = useState(false);
   const [errorCode, setErrorCode] = useState<CartErrorCode | null>(null);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponFeedback, setCouponFeedback] = useState<
+    { type: "success" | "error"; message: string } | null
+  >(null);
 
   const sellers = sellerCount(items.map((item) => item.sellerId));
   const estimatedShipping =
     items.length > 0 ? calculateShippingFee("PARTNER_COURIER", sellers) : 0;
-  const estimatedTotal = grandTotal(subtotalDJF, estimatedShipping);
+  const estimatedTotal = grandTotal(totalAfterDiscountDJF, estimatedShipping);
 
   function handleQuantityChange(productId: string, nextQty: number) {
     const res = updateQuantity(productId, nextQty);
@@ -55,6 +64,29 @@ export function CartPageClient() {
     } else {
       setErrorCode(null);
     }
+  }
+
+  function handleApplyCoupon() {
+    const result = applyCoupon(couponCode);
+    if (result.ok) {
+      const normalized = couponCode.trim().toUpperCase();
+      setCouponFeedback({
+        type: "success",
+        message: t.cart.coupon.applied.replace("{code}", normalized),
+      });
+      setCouponCode("");
+    } else {
+      setCouponFeedback({
+        type: "error",
+        message: t.cart.coupon.errors[result.error],
+      });
+    }
+  }
+
+  function handleRemoveCoupon() {
+    removeCoupon();
+    setCouponCode("");
+    setCouponFeedback({ type: "success", message: t.cart.coupon.removed });
   }
 
   if (!hydrated) {
@@ -264,6 +296,54 @@ export function CartPageClient() {
               {t.cart.summaryTitle}
             </h2>
 
+            <div className="mt-5 rounded-2xl border border-border bg-surface-alt p-4">
+              <p className="text-sm font-medium text-text">{t.cart.coupon.title}</p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={couponCode}
+                  onChange={(e) => {
+                    setCouponCode(e.target.value);
+                    if (couponFeedback?.type === "error") setCouponFeedback(null);
+                  }}
+                  placeholder={t.cart.coupon.placeholder}
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-primary"
+                  aria-label={t.cart.coupon.title}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleApplyCoupon}
+                  disabled={!couponCode.trim()}
+                >
+                  {t.cart.coupon.apply}
+                </Button>
+              </div>
+              {appliedCoupon && (
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
+                  <span className="font-medium text-text">{appliedCoupon.code}</span>
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="text-xs font-medium text-danger transition hover:opacity-80"
+                  >
+                    {t.cart.coupon.remove}
+                  </button>
+                </div>
+              )}
+              {couponFeedback && (
+                <p
+                  role="status"
+                  className={`mt-2 text-xs font-medium ${
+                    couponFeedback.type === "success" ? "text-emerald-600" : "text-danger"
+                  }`}
+                >
+                  {couponFeedback.message}
+                </p>
+              )}
+            </div>
+
             <dl className="mt-5 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-text-muted">{t.cart.totalItems}</dt>
@@ -275,6 +355,14 @@ export function CartPageClient() {
                   {formatDJF(subtotalDJF)}
                 </dd>
               </div>
+              {discountDJF > 0 && (
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-text-muted">{t.cart.coupon.discount}</dt>
+                  <dd className="font-medium text-emerald-600">
+                    -{formatDJF(discountDJF)}
+                  </dd>
+                </div>
+              )}
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-text-muted">{t.cart.estimatedDelivery}</dt>
                 <dd className="font-medium text-text">
