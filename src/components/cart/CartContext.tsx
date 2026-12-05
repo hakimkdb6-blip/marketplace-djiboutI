@@ -101,10 +101,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    setItems(readStoredCart());
-    setAppliedCouponCode(readStoredCouponCode());
-    setLastReceiptState(readStoredReceipt());
-    setHydrated(true);
+    const id = window.requestAnimationFrame(() => {
+      setItems(readStoredCart());
+      setAppliedCouponCode(readStoredCouponCode());
+      setLastReceiptState(readStoredReceipt());
+      setHydrated(true);
+    });
+    return () => window.cancelAnimationFrame(id);
   }, []);
 
   const persistItems = useCallback((next: CartItem[]) => {
@@ -221,8 +224,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const subtotalDJF = productsSubtotal(items);
     const result = validateCoupon(appliedCouponCode, subtotalDJF, coupons);
     if (!result.ok) {
-      setAppliedCouponCode(null);
-      persistCouponCode(null);
+      const id = window.requestAnimationFrame(() => {
+        setAppliedCouponCode(null);
+        persistCouponCode(null);
+      });
+      return () => window.cancelAnimationFrame(id);
     }
   }, [hydrated, appliedCouponCode, items, persistCouponCode]);
 

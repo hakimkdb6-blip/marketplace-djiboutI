@@ -65,8 +65,8 @@ export default function AdminOrdersPage() {
       <div className="card-base overflow-x-auto">
         <table className="w-full min-w-[1050px] text-sm">
           <thead className="bg-surface-alt text-text-muted"><tr>
-            {["reference","product","buyer","seller","total","payment","delivery","date","actions"].map((k) => (
-              <th key={k} className={`${k==="actions"?"text-end":"text-start"} px-4 py-3 font-medium`}>{(t.admin.orders.columns as any)[k]}</th>
+            {(["reference","product","buyer","seller","total","payment","delivery","date","actions"] as const).map((k) => (
+              <th key={k} className={`${k==="actions"?"text-end":"text-start"} px-4 py-3 font-medium`}>{t.admin.orders.columns[k]}</th>
             ))}
           </tr></thead>
           <tbody>

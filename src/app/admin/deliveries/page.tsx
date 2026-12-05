@@ -96,8 +96,8 @@ export default function AdminDeliveriesPage() {
       <div className="card-base overflow-x-auto">
         <table className="w-full min-w-[1100px] text-sm">
           <thead className="bg-surface-alt text-text-muted"><tr>
-            {["tracking","order","buyer","seller","method","courier","fee","status","date","actions"].map((k) => (
-              <th key={k} className={`${k === "actions" ? "text-end" : "text-start"} px-4 py-3 font-medium`}>{(ad.columns as any)[k]}</th>
+            {(["tracking","order","buyer","seller","method","courier","fee","status","date","actions"] as const).map((k) => (
+              <th key={k} className={`${k === "actions" ? "text-end" : "text-start"} px-4 py-3 font-medium`}>{ad.columns[k]}</th>
             ))}
           </tr></thead>
           <tbody>

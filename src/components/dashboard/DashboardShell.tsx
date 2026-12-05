@@ -160,7 +160,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="flex gap-6">
           <aside className="hidden w-72 shrink-0 lg:block">
             <div className="sticky top-24 card-base overflow-hidden" style={{ maxHeight: "calc(100vh - 7rem)" }}>
-              <NavContent />
+              {NavContent({})}
             </div>
           </aside>
 
@@ -197,7 +197,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             >
               <X size={18} aria-hidden="true" />
             </button>
-            <NavContent onNavigate={() => setMobileOpen(false)} />
+            {NavContent({ onNavigate: () => setMobileOpen(false) })}
           </div>
         </div>
       )}

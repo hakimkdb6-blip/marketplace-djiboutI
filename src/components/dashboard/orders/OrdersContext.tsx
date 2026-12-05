@@ -47,11 +47,14 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const extra = readSessionOrders();
     if (extra.length === 0) return;
-    setOrders((prev) => {
-      const existingIds = new Set(prev.map((o) => o.id));
-      const uniqueExtra = extra.filter((o) => !existingIds.has(o.id));
-      return uniqueExtra.length > 0 ? [...uniqueExtra, ...prev] : prev;
+    const id = window.requestAnimationFrame(() => {
+      setOrders((prev) => {
+        const existingIds = new Set(prev.map((o) => o.id));
+        const uniqueExtra = extra.filter((o) => !existingIds.has(o.id));
+        return uniqueExtra.length > 0 ? [...uniqueExtra, ...prev] : prev;
+      });
     });
+    return () => window.cancelAnimationFrame(id);
   }, []);
 
   const addOrders = useCallback((newOrders: Order[]) => {
